@@ -1,0 +1,317 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PSER_Work</title><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="PSER_Work"><meta name="theme-color" content="#17478a">
+<script defer src="xlsx.full.min.js"></script><script defer src="jszip.min.js"></script>
+<style>*{box-sizing:border-box}body{font:15px/1.45 system-ui,Segoe UI,Arial;margin:0;background:#eef2f7;color:#1c2733}
+#top{position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0003}
+header{background:linear-gradient(135deg,#17478a,#2a73d0);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#nb{display:none;padding:7px 14px;font-size:13px;font-weight:600;color:#fff;text-align:center}#nb.off{background:#c0392b}#nb.on{background:#1e8e3e}
+.net{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;background:#fff;color:#333}.net i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.net.on i{background:#1e8e3e;box-shadow:0 0 0 3px #1e8e3e44}.net.off i{background:#c0392b;box-shadow:0 0 0 3px #c0392b44}.net.on{color:#1e8e3e}.net.off{color:#c0392b}
+main{padding:12px;max-width:920px;margin:auto}.c{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0002}h3{margin:14px 2px 4px;color:#17478a}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin:4px 0;font:inherit;background:#fff}input:focus,select:focus,textarea:focus{outline:2px solid #2a73d0}input:disabled,select:disabled,textarea:disabled{background:#eef1f5;color:#555}
+button{background:#1e5aa8;color:#fff;border:0;border-radius:8px;padding:10px 14px;margin:4px 4px 4px 0;font:inherit;font-weight:600;cursor:pointer}button.s{background:#e3ebf7;color:#17478a}button.x{background:#c0392b}button:disabled{opacity:.5}
+.p{border-left:6px solid #c0392b}.a{border-left:6px solid #e69500}.d{border-left:6px solid #1e8e3e}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.g3 h2{margin:0}
+.h{font-weight:700;color:#17478a;margin-bottom:4px}.lb{font-size:12px;color:#667;text-transform:uppercase;letter-spacing:.04em}img{max-width:100%;border-radius:8px}.badge{padding:2px 10px;border-radius:99px;font-size:12px;color:#fff}
+.bar{height:8px;background:#dde5f0;border-radius:9px;margin-top:6px}.bar i{display:block;height:8px;background:#1e8e3e;border-radius:9px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;text-align:left}.yn label{display:inline-flex;align-items:center;gap:6px;margin:6px 18px 6px 0;font-size:16px}.yn input{width:24px;height:24px;margin:0}.ds{font-size:14px;color:#34455a;margin:0 0 10px;line-height:1.35}
+.pill{display:inline-block;color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}.cb{cursor:pointer;border:2px solid currentColor;border-radius:12px;padding:6px 4px;margin:2px}.mem{border:1px solid #dbe4f0;border-radius:10px;padding:8px 10px;margin:8px 0;background:#f8fbff}.ot{display:none}.sol{display:none}.nw{display:block}.nel{display:flex;align-items:center;gap:8px;font-size:13px;color:#667;margin:2px 0}.nel input{width:20px;height:20px;margin:0}.lockb{background:#fff4e0;border-left:6px solid #e69500}
+body::before{content:"";position:fixed;inset:0;background:url(pser-bg.png) center center/min(90vw,600px) auto no-repeat;opacity:.18;pointer-events:none;z-index:0}main{position:relative;z-index:1}</style></head><body>
+<div id="top"><header><b style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" style="height:30px;width:30px;border-radius:50%;background:#fff">PSER_Work <small style=font-weight:400;opacity:.8>v19</small></b><span><span id=net class="net on"><i></i>Online</span> <small id=st></small></span></header><div id=nb></div></div><main id=m></main>
+<script src="config.js"></script>
+<script>
+const DD={"FR3": "What is the member’s relationship to the head of the household?", "ED4B": "Can the member write a sentence in any language?", "FR4": "What is the member’s gender?", "ED4C": "Can the member solve a simple mathematics question?", "FR6": "What is the member’s date of birth?", "ED5": "Is the member enrolled in a school or pre-primary institution?", "FR7": "What is the member’s age (in completed years)?", "ED6": "What is the highest class or educational qualification the member has completed?", "FR9": "What is the member’s current marital status?", "ED8": "What class or grade is the member currently enrolled in?", "FR10": "If the member is unmarried or separated, what is the member’s father’s name?", "ED8A": "What is the member’s current class, grade, or degree programme?", "FR11A": "If the member is unmarried, is the member’s father alive?", "ED8B": "What type of educational institution does the member currently attend?", "FR11B": "If the member is unmarried, is the member’s mother alive?", "ED9": "What is the main reason the member is not currently attending school?", "FR12": "Does the member reside in the same building as the household?", "EM4": "What was the member’s employment status during the last month?", "FR13": "Is the member no longer a part of this household?", "EM5": "What is the member’s occupation or job category?", "FA3_H": "How many rooms in the household are used for sleeping or living?", "EM6": "In which department or industry does the member work?", "FA5_H": "Does the household have an electricity connection?", "FA1": "What is the main material used in the external walls of the household’s dwelling?", "FA8_H A": "Does the household own a washing machine?", "FA2": "What is the main material used for the floor of the household’s dwelling?", "FA8_H B": "Does the household own a geyser?", "FA3": "What is the main material used for the roof of the household’s dwelling?", "FA8_H C": "Does the household own an air conditioner (AC)?", "FA5": "How many rooms are available in the household for sleeping or living?", "FA8_H D": "Does the household own a cooking stove?", "FA5_1": "How many rooms are shared with another household?", "FA8_H E": "Does the household own a solar panel? If yes, how many?", "FA7": "What is the household’s main source of lighting?", "FA8_H F": "Does the household own a refrigerator?", "FA_11A": "Is the washing machine owned by the household, jointly owned with another household, or not owned?", "FA8_H G": "Does the household own a UPS?", "FA_11C": "Is the air conditioner (AC) owned by the household, jointly owned with another household, or not owned?", "DH6": "Has there been any child birth in the household during the last three years?", "FA_11F": "Is the refrigerator owned by the household, jointly owned with another household, or not owned?", "DH7": "Where did the most recent child birth take place?", "FA_11G": "Is the UPS owned by the household, jointly owned with another household, or not owned?", "ED4A": "Can the member read and understand a sentence in any language?"}
+const API=typeof API_URL!='undefined'?API_URL:'',$=s=>document.querySelector(s);let S=null,V={},M=$('#m');
+const db=new Promise(r=>{const q=indexedDB.open('hh',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result)});
+const g=async k=>{const d=await db;return new Promise(r=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result)})};
+const st=async(k,v)=>{const d=await db;return new Promise(r=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=r})};
+const post=async o=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),120000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify({...o,u:S.u,p:S.p}),signal:c.signal}),j=await r.json();if(j.err)throw j.err;return j}finally{clearTimeout(t)}};
+const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()},sleep=t=>new Promise(r=>setTimeout(r,t));
+const pk=(r,t)=>'p:'+r.id+':'+t,parts=v=>typeof v=='string'&&v.includes('|')?v.split('|'):null,esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const VER='v19';
+if('serviceWorker'in navigator){localStorage.setItem('ver',VER);navigator.serviceWorker.register('sw.js').catch(()=>0)}
+
+// ================= ONLINE / OFFLINE SIGNAL + AUTOMATIC SYNC =================
+let NET=navigator.onLine,SY=0,LS=0,NT=0;
+const pend=()=>S&&S.rows?Object.values(S.rows).filter(r=>r.dirty).length+(S.pc||[]).length+(typeof MKQ!='undefined'?MKQ.length:0):0;
+function netUI(){const e=$('#net');if(!e)return;const p=pend();e.className='net '+(NET?'on':'off');e.innerHTML='<i></i>'+(NET?'Online':'Offline')+(p?' · '+p+' pending':'')}
+function setNet(on){const was=NET,nb=$('#nb');NET=on;netUI();
+ if(!on){nb.className='off';nb.textContent='⚠ You are offline. Your work is saved on this device and will sync automatically when the internet returns.';nb.style.display='block'}
+ else if(!was){nb.className='on';nb.textContent='✔ Back online. Syncing your data...';nb.style.display='block';clearTimeout(NT);NT=setTimeout(()=>{nb.style.display='none'},5000)}
+ else if(nb.className=='off')nb.style.display='none'}
+async function ping(){if(!API)return false;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);await fetch(API+'?ping='+Date.now(),{mode:'no-cors',cache:'no-store',signal:c.signal});clearTimeout(t);return true}catch(e){return false}}
+addEventListener('online',async()=>{setNet(await ping());sync(true)});addEventListener('offline',()=>setNet(false));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&S.in&&Date.now()-LS>6e4)sync(true)});
+setInterval(async()=>{if(!S||!S.in)return;const on=await ping();setNet(on);if(on&&!SY&&(pend()||Date.now()-LS>3e5))sync(true)},20000);
+(async()=>{S=await g('S');S&&S.in?(render(),sync()):login();setNet(NET)})();
+function login(){M.innerHTML=`<div class=c style="max-width:420px;margin:40px auto"><div style="text-align:center"><img src="icon-192.png" alt="" style="height:84px;width:84px"></div><h2 style="margin:6px 0 10px;color:#17478a;text-align:center">PSER_Work</h2><div class=lb>CNIC / Username</div><input id=u autocomplete=username><div class=lb>Password</div><input id=p type=password autocomplete=current-password><button onclick=doLogin()>Sign in</button><p id=e style=color:#c0392b></p>${!API||API.includes('PASTE_')?'<p style="color:#c0392b;font-weight:700">Setup needed: open config.js and paste your Web app URL (see the instructions inside the file), then upload it to GitHub.</p>':''}<small>The first sign-in needs an internet connection. After that the app also works offline.</small></div>`}
+async function doLogin(){const u=$('#u').value.trim(),p=$('#p').value,old=await g('S');S={u,p,rows:{},blocks:[]};$('#e').textContent='Signing in...';
+ try{const j=await post({act:'pull'});S={u,p,in:1,role:j.role,name:j.name,blocks:j.blocks,rows:{},users:j.users,pc:[]};merge(j);await st('S',S);LS=Date.now();setNet(true);render()}
+ catch(e){if(typeof e=='string'){$('#e').textContent=e;S=null}else if(old&&old.u==u&&old.p==p){S=old;S.in=1;setNet(false);render()}else{$('#e').textContent='No internet connection. The first sign-in must be done online.';S=null}}}
+function merge(j){S.blocks=j.blocks;if(j.bc)S.bc=j.bc;if(j.tdy)S.tdy=j.tdy;if(j.users)S.users=j.users;if(j.mh){S.mh=j.mh;S.ah=j.ah}const done=new Set(j.blocks.filter(b=>b.s=='complete').map(b=>b.b)),have=new Set(j.blocks.map(b=>b.b));
+ for(const k in S.rows){const x=S.rows[k];if(!x.dirty&&(done.has(x.b)||!have.has(x.b)))delete S.rows[k]}
+ j.rows.forEach(r=>{const o=S.rows[r.id];if(!(o&&o.dirty)){if(o&&o.gp)r.gp=o.gp;S.rows[r.id]=r}})}
+// q = quiet (background) sync: it never rebuilds a screen where somebody is typing
+const needB=()=>S.blocks.filter(b=>b.s!='complete'&&!Object.values(S.rows).some(r=>r.b==b.b)).map(b=>b.b);
+async function sync(q){if(!S||!S.in||SY)return;if(!navigator.onLine){setNet(false);return}SY=1;$('#st').textContent='Syncing...';
+ try{let pl=null;
+  if(S.role=='member'){const d=Object.values(S.rows).filter(r=>r.dirty),stamp=d.map(r=>r.dirty),pcs=(S.pc=S.pc||[]).slice(),pf={},todo=[];
+   // only new / retaken photos are uploaded (4 at a time, in parallel); photos that were already sent are never sent again
+   for(const r of d)for(const [t,n] of [['h','house'],['d','door']]){if(r.pu&&!r.pu[t])continue;const p=await g(pk(r,t));if(p)todo.push({r,t,id:r.id+'_'+n,data:p})}
+   if(todo.length){$('#st').textContent='Uploading photos...';await pool(todo,4,async o=>{const x=await post({act:'photo_up',id:o.id,data:o.data});pf[o.id]=x.fid;if(o.r.pu)delete o.r.pu[o.t]})}
+   if(d.length||pcs.length){const x=await post({act:'push',rows:d.map(({dirty,sel,pu,...r})=>r),pf,photos:[],complete:pcs,light:q?1:0,need:needB()});
+    d.forEach((r,i)=>{if(r.dirty===stamp[i])r.dirty=0;if(!r.pu)r.pu={}});S.pc=S.pc.filter(b=>!pcs.includes(b));pl=x.pull}}
+  if(!pl)pl=await post({act:'pull',light:(q&&S.role=='member')?1:0,need:S.role=='member'?needB():[]});
+  merge(pl);if(S.role=='member'&&typeof mqFlush=='function')await mqFlush();
+  if(S.role=='admin'){try{S.stats=(await post({act:'stats'})).stats}catch(x){}}await st('S',S);LS=Date.now();setNet(true);$('#st').textContent='✔ Synced';q?quiet():render()}
+ catch(e){if(typeof e=='string')$('#st').textContent='⚠ '+e;else{$('#st').textContent='';setNet(false)}}
+ SY=0;netUI()}
+function quiet(){if(S.role=='admin'){if((V.main||'survey')=='survey'&&!V.us&&!V.all&&!V.hb&&!V.hd&&!V.ls&&$('#L')){cnt();dash();admin2();freeM()}return}
+ if((V.main||'survey')!='survey'||V.h)return;V.b?hhl():member()}
+function logout(){S.in=0;st('S',S);login()}
+function render(){netUI();if(V.h||pg())gpsStart();else gpsStop();const m=V.main;if(m=='mkb')return view_mkb();if(m=='visit')return view_visit();if(m=='members'&&S.role=='admin')return view_members();if(m=='reports'&&S.role=='admin')return view_reports();S.role=='admin'?(V.us?usr():V.all?allv():V.hd?hhd():V.ls?lsv():V.hb?hhv():admin()):member()}
+const goto=k=>{V.main=k;V.b=V.h=V.hb=V.ls=null;V.us=V.all=0;render()},
+nav=()=>[['survey','📋 Survey'],['mkb','📞 MKB'],['visit','🚗 Visits'],...(S.role=='admin'?[['members','👥 Members'],['reports','📈 Reports']]:[])].map(([k,l])=>`<button class="${(V.main||'survey')==k?'':'s'}" onclick="goto('${k}')">${l}</button>`).join(''),
+hdr=()=>`<p><b>${esc(S.name)}</b> <button class=s onclick="sync()">Sync</button><button class=s onclick=logout()>Sign out</button></p><div style="margin-bottom:6px">${nav()}</div>`;
+
+// ================= FIELD DEFINITIONS (from Survey_Question_Codes_With_Input_Types_Placeholders.xlsx) =================
+const REL=['Spouse','Son/Daughter','Other (specify)'],
+EDU=['Pre-primary/Playgroup','Prep','Class 1','Class 2','Class 3','Class 4','Class 5','Class 6','Class 7','Class 8','Class 9','Class 10','Class 11','Class 12',"Bachelor's (2-year/4-year)","Master's/MPhil/MS",'PhD','Other (specify)'],
+EMP=['Employed','Self-employed','Unemployed','Student','Homemaker'],
+IND=['Government department','Education','Health','Agriculture','Livestock','Construction','Manufacturing/factory','Retail/wholesale trade','Transportation','Information technology','Banking/finance','Telecom','Hotels/restaurants','Real estate','Electricity/gas/water','Social services/NGOs','Media/journalism'],
+OWN=['Owned by our family','Co-owned/shared with another family in this household','Not owned by our family'],
+dd=(o,ph,other)=>({t:'dd',o,ph,other:other||0}),nu=ph=>({t:'num',ph}),YN=dd(['Yes','No'],'Select Yes / No'),sy=()=>({...YN,soft:1}),
+CFG={ED4A:YN,ED4B:YN,ED4C:YN,ED5:sy(),FR11A:sy(),FR11B:sy(),FR12:sy(),FR13:sy(),FR3:dd(REL,'Select relationship',3),FR4:dd(['Male','Female','Transgender'],'Select gender'),FR6:{t:'date',ph:'Select date of birth'},FR7:nu('Enter age in years'),
+FR9:dd(['Currently married','Widowed','Divorced','Nikah solemnised but rukhsati has not taken place','Married but separated'],'Select marital status'),FR10:{t:'txt',ph:"Enter father's name"},
+ED6:dd(EDU,'Select highest completed education',18),ED8:{...dd(EDU,'Select class or grade',18),soft:1},ED8A:dd(EDU,'Select current class, grade or degree',18),
+ED8B:dd(['Government','Private','Deeni Madaris','NGO/Foundation/Trust','Non-Formal Basic Education School','Private tuition/home-based (not an institution)'],'Select institution type'),
+ED9:dd(['Parents cannot afford education','School is too far','No school facility in the area','Not interested in studies'],'Select reason'),
+EM4:dd(EMP,'Select employment status'),EM5:dd(EMP,'Select occupation / job category'),EM6:dd(IND,'Select department or industry'),
+DH6:dd(['Yes, live birth','Yes, stillbirth','No'],'Select an option'),DH7:dd(['Home','Government hospital/clinic','Private hospital/clinic'],'Select place of birth'),
+FA1:dd(['Bonded bricks/blocks','Bricks/mud','Wood/bamboo','Plywood/cardboard','Stone'],'Select wall material'),
+FA2:dd(['Earth/sand','Dung','Ceramic tiles/marble/chips','Parquet/polished wood','Cement','Brick floor','Other (specify)'],'Select floor material',7),
+FA3:dd(['RCC/RBC','Wood/bamboo','Iron sheets/cement blocks','Metal/tin/girders/T-iron'],'Select roof material'),
+FA5_H:dd(['Yes','No','Extension'],'Select electricity connection'),FA3_H:nu('Enter number of rooms (e.g. 1, 2, 3)'),FA5:nu('Enter number of rooms (e.g. 1, 2, 3)'),FA5_1:nu('Enter number of common rooms (e.g. 0, 1, 3)'),
+FA7:dd(['Solar energy','Gas','Kerosene oil/diesel/petrol','Firewood','Candle','Other (specify)'],'Select main source of lighting',6),
+FA_11A:dd(OWN,'Select ownership status'),FA_11C:dd(OWN,'Select ownership status'),FA_11F:dd(OWN,'Select ownership status'),FA_11G:dd(OWN,'Select ownership status')};
+const nz=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,''),NDD={},NCF={};Object.keys(DD).forEach(k=>NDD[nz(k)]=k);Object.keys(CFG).forEach(k=>NCF[nz(k)]=k);
+// data headers may differ slightly from the code sheet (underscores, spaces, "_H" suffix): match them flexibly
+const fk=(M,k)=>{const n=nz(k);return M[n]||M[n.replace(/H$/,'')]||null},cf=k=>CFG[k]||CFG[fk(NCF,k)]||null,dsc=k=>DD[k]||DD[fk(NDD,k)]||'',isSol=k=>nz(k)=='FA8HE';
+const isMem=k=>/^(FR|ED|EM)/.test(k),isMk=x=>/^\d{6,}$/.test(String(x).trim()),isB=v=>typeof v=='boolean',bool=(k,v)=>isB(v)&&(!cf(k)||cf(k).soft),
+cast=t=>/^(0|[1-9]\d{0,8})(\.\d+)?$/.test(t)?Number(t):t,
+nOf=v=>(parts(v)||[0]).length,bp=v=>(parts(v)||[v]).map(x=>x==null||typeof x=='boolean'||isMk(x)?'':String(x).trim()),
+neOf=(r,k)=>String(r.mn&&r.mn['NE_'+k]||'').split('|').map(x=>x=='1'),
+stOf=(r,k)=>String(r.mn&&r.mn['ST_'+k]||'').split('|').map(x=>x=='1'),
+mem=(k,r)=>{const v=r.v[k],n=nOf(v),nm=isMem(k)&&r.mn&&r.mn[k]&&r.mn[k]!='-'?String(r.mn[k]).split('|'):[],B=bp(v),A=String(r.a&&r.a[k]!=null?r.a[k]:'').split('|');
+ return Array.from({length:n},(_,i)=>({n:(nm[i]||'').trim(),b:stOf(r,k)[i]?'Same in tab':neOf(r,k)[i]?'Not editable in app':(B[i]||''),a:stOf(r,k)[i]?'Same in tab':(A[i]||'').trim()}))},
+solv=(r,k)=>String(r.mn&&r.mn[k]||'').split('|').map(x=>x=='-'?'':x.trim()),
+lab=(k,x)=>{if(x===true)return'Yes';if(x===false)return'No';if(x==null||x===''||isMk(x))return'';const s=String(x),c=cf(k);
+ if(c&&c.t=='dd'){const m=s.match(/^(\d+)(?: - (.*))?$/);if(m&&c.o[m[1]-1])return m[1]+'. '+c.o[m[1]-1]+(m[2]?' ('+m[2]+')':'')}return s},
+yn=v=>v===true?'Yes':v===false?'No':(v==null||v===''?'—':esc(v));
+const cnts=rows=>{const c={s:0,d:0,p:0};rows.forEach(x=>x.s=='Submitted'?c.s++:x.s=='Draft'?c.d++:c.p++);return c},
+chips=c=>`<span class=pill style=background:#1e8e3e>✔ Submitted ${c.s}</span><span class=pill style=background:#e69500>✎ Draft ${c.d}</span><span class=pill style=background:#c0392b>● Pending ${c.p}</span>`;
+// one input: dropdown / date picker / number / text, chosen from the code sheet
+function ctl(k,at,i,val,d,ne){const c=cf(k)||{t:'gen',ph:'Enter value'},A=`${at}="${esc(k)}" data-i=${i}`,bf=at=='data-bk';
+ if(c.t=='dd'){const m=String(val==null?'':val).match(/^(\d+)(?: - (.*))?$/),sv=ne?0:(m?+m[1]:0),ot=m&&m[2]?m[2]:'';
+  return `<div class=dw><select ${A} data-oth=${c.other} onchange="oth(this)" ${d}><option value="">${esc(c.ph)}</option>${c.o.map((x,j)=>`<option value=${j+1} ${sv==j+1?'selected':''}>${j+1}. ${esc(x)}</option>`).join('')}${bf?`<option value=NE ${ne?'selected':''}>Not editable in app</option>`:''}</select><input class=ot placeholder="Specify other" value="${esc(ot)}" ${d} style="display:${c.other&&sv==c.other?'block':'none'}"></div>`}
+ const nb=bf?`<label class=nel><input type=checkbox data-nek="${esc(k)}" data-i=${i} ${ne?'checked':''} ${d} onchange="neT(this)"> Not editable in app</label>`:'',dz=ne?'disabled':d;
+ if(c.t=='date'){const m=String(val||'').match(/^(\d\d)-(\d\d)-(\d{4})$/);return `<div class=nw><input type=date ${A} value="${m?m[3]+'-'+m[2]+'-'+m[1]:''}" ${dz}>${nb}</div>`}
+ return `<div class=nw><input ${c.t=='num'?'type=number inputmode=numeric min=0':''} ${A} value="${esc(ne?'':val)}" placeholder="${esc(c.ph)}" ${dz}>${nb}</div>`}
+const stT=e=>{const box=e.closest('.mem')||e.closest('.c'),g=box.querySelector('.g');if(g)g.style.display=e.checked?'none':'grid'};
+const neT=e=>{const i=e.closest('.nw').querySelector('input:not([data-nek])');if(e.checked){i.value='';i.disabled=true}else i.disabled=false};
+const oth=e=>{const o=e.parentNode.querySelector('.ot');o.style.display=(+e.value&&+e.value==+e.dataset.oth)?'block':'none'},
+rd=e=>{const v=e.value.trim();if(e.type=='date')return v?v.split('-').reverse().join('-'):'';
+ if(e.tagName=='SELECT'){if(!v||v=='NE')return'';if(+v==+e.dataset.oth){const t=e.parentNode.querySelector('.ot').value.trim().replace(/[|;:\/]/g,' ');return t?v+' - '+t:v}return v}
+ return v.replace(/\|/g,' ')};
+function ck(e){if(e.checked)e.closest('.yn').querySelectorAll('input').forEach(x=>{if(x!==e)x.checked=false});
+ const c=e.closest('.c');c.querySelectorAll('[data-sol]').forEach(s=>{const y=c.querySelector(`input[type=checkbox][${s.dataset.sol=='b'?'data-bk':'data-k'}][data-v="1"]`);s.style.display=y&&y.checked?'block':'none'})}
+const ynb=(k,at,val,d,ne)=>`<div class=yn><label><input type=checkbox ${at}="${esc(k)}" data-v=1 ${val===true&&!ne?'checked':''} ${d} onchange="ck(this)"> Yes</label><label><input type=checkbox ${at}="${esc(k)}" data-v=0 ${val===false&&!ne?'checked':''} ${d} onchange="ck(this)"> No</label>${at=='data-bk'?`<label><input type=checkbox ${at}="${esc(k)}" data-v=2 ${ne?'checked':''} ${d} onchange="ck(this)"> Not editable in app</label>`:''}</div>`;
+function card(k,r,lk){const v=r.v[k],d=lk?'disabled':'',desc=dsc(k)?`<div class=ds>${esc(dsc(k))}</div>`:'';
+ if(bool(k,v)){const so=isSol(k),sv=solv(r,k),a=r.a?r.a[k]:null,sol=(s,x,on)=>so?`<input class=sol data-sol=${s} type=number min=0 inputmode=numeric placeholder="How many solar panels?" value="${esc(x)}" ${d} style="display:${on?'block':'none'}">`:'';
+  return `<div class=c><div class=h>${esc(k)}</div>${desc}<label class=nel><input type=checkbox data-stb="${esc(k)}" ${stOf(r,k)[0]?'checked':''} ${d} onchange="stT(this)"> Same in tab</label><div class=g style="display:${stOf(r,k)[0]?'none':'grid'}"><div><div class=lb>Before</div>${ynb(k,'data-bk',v,d,neOf(r,k)[0])}${sol('b',sv[0],v===true&&!neOf(r,k)[0])}</div><div><div class=lb>After</div>${ynb(k,'data-k',a==null?null:a,d)}${sol('a',sv[1],a===true)}</div></div></div>`}
+ const n=nOf(v),m=isMem(k)&&n>1,nm=(r.mn&&r.mn[k]&&r.mn[k]!='-'?String(r.mn[k]):'').split('|'),B=bp(v),A=String(r.a&&r.a[k]!=null?r.a[k]:'').split('|'),NEv=neOf(r,k),STv=stOf(r,k);
+ return `<div class=c><div class=h>${esc(k)}</div>${desc}`+Array.from({length:n},(_,i)=>`<div class=mem>${m?`<div class=lb>Member ${i+1}${n>1?' of '+n:''}</div><input data-nm="${esc(k)}" data-i=${i} value="${esc(nm[i]||'')}" placeholder="Enter name of member" ${d}>`:(n>1?`<div class=lb>Entry ${i+1} of ${n}</div>`:'')}<label class=nel><input type=checkbox data-stk="${esc(k)}" data-i=${i} ${STv[i]?'checked':''} ${d} onchange="stT(this)"> Same in tab</label><div class=g style="display:${STv[i]?'none':'grid'}"><div><div class=lb>Before</div>${ctl(k,'data-bk',i,B[i],d,NEv[i])}</div><div><div class=lb>After</div>${ctl(k,'data-k',i,(A[i]||'').trim(),d)}</div></div></div>`).join('')+'</div>'}
+// ---------- MEMBER ----------
+function member(){if(V.h)return form();if(V.b)return hhList();const A=S.blocks.filter(b=>b.s!='complete'),C=S.blocks.filter(b=>b.s=='complete');
+ const all=cnts(Object.values(S.rows).filter(x=>A.some(b=>b.b==x.b)));const ov=ovr();M.innerHTML=hdr()+(S.blocks.length?`<div class=c><div class=h>My overall total (all blocks: ${S.blocks.length}, completed: ${C.length})</div>${chips(ov)}</div>`:'')+(S.tdy?`<div class=c><div class=h>Today (${esc(S.tdy.d0)})</div><span class=pill style=background:#1e8e3e>✔ Submitted ${S.tdy.s}</span><span class=pill style=background:#e69500>✎ Draft ${S.tdy.d}</span><span class=pill style=background:#d35400>📍 Draft due to location change ${S.tdy.o}</span></div>`:'')+(A.length?`<div class=c><div class=h>My total (${A.length} block${A.length>1?'s':''}, ${all.s+all.d+all.p} households)</div>${chips(all)}</div>`:'')+'<h3>Assigned blocks</h3>'+(A.map(b=>{const r=Object.values(S.rows).filter(x=>x.b==b.b),c=cnts(r),n=c.s;
+  return `<div class="c a" onclick="V.b='${b.b}';render()"><b>Block ${b.b}</b> <span class=badge style=background:#e69500>Assigned</span><br>Start: ${esc(b.st)||'-'}<br>${chips(c)}<div class=bar><i style=width:${r.length?n*100/r.length:0}%></i></div><button onclick="event.stopPropagation();doneB('${b.b}')">✔ Complete block</button><button class=s onclick="event.stopPropagation();mdl('${b.b}',this)">⬇ Download block report</button></div>`}).join('')||'<div class=c>No block has been assigned to you yet.</div>')+
+ (C.length?'<h3>Completed blocks</h3>'+C.map(b=>`<div class="c d"><b>Block ${b.b}</b> <span class=badge style=background:#1e8e3e>Complete</span><br>Start: ${esc(b.st)||'-'}<br>End: ${esc(b.en)||'-'}<br><small>Locked. Contact the administrator to reopen.</small><br><button class=s onclick="mdl('${b.b}',this)">⬇ Download block report</button><br><small>Completed blocks are downloaded from the server, so an internet connection is needed.</small></div>`).join(''):'')}
+function ovr(){const c={s:0,d:0,p:0};S.blocks.forEach(b=>{const L=Object.values(S.rows).filter(x=>x.b==b.b),x=(b.s!='complete'&&L.length)?cnts(L):((S.bc||{})[b.b]||{s:0,d:0,p:0});c.s+=x.s;c.d+=x.d;c.p+=x.p});return c}
+async function doneB(b){const r=Object.values(S.rows).filter(x=>x.b==b);
+ if(!r.length)return alert('The households of this block are not loaded on this device yet. Connect to the internet, press Sync and try again.');
+ const no=r.filter(x=>!x.s).length,dr=r.filter(x=>x.s=='Draft').length;
+ if(!confirm('Complete block '+b+'?\n\n'+(no?no+' household(s) without status will stay Pending.\n':'')+(dr?dr+' household(s) will stay Draft.\n':'')+'\nThe block will be locked afterwards (only the administrator can reopen it).'))return;
+ S.pc=S.pc||[];if(!S.pc.includes(b))S.pc.push(b);const x=S.blocks.find(y=>y.b==b);x.s='complete';x.by=S.u;x.en=new Date().toLocaleString();await st('S',S);render();sync()}
+function hhList(){M.innerHTML=`<button class=s onclick="V.b=null;render()">← Back</button><h3>Block ${V.b}</h3><input id=hs placeholder="Search household number..." oninput=hhl()><div id=hl></div>`;hhl()}
+function hhl(){const q=($('#hs')||{}).value||'';$('#hl').innerHTML=Object.values(S.rows).filter(x=>x.b==V.b&&String(x.h).includes(q)).map(x=>`<div class="c ${x.s=='Submitted'?'d':x.s=='Draft'?'a':'p'}" onclick="V.h='${x.id}';render()"><b>HH ${esc(x.h)}</b> <span class=badge style=background:${x.s=='Submitted'?'#1e8e3e':x.s=='Draft'?'#e69500':'#8a94a3'}>${x.s||'Not started'}</span>${x.s=='Draft'&&x.mn&&x.mn.Locked=='1'?' <small>🔒 Locked</small>':''}${x.mn&&x.mn.OutLoc=='Yes'?' <small>📍 Out of location</small>':''}${x.imp?' <small>(imported)</small>':''}${x.sb?'<br><small>Submitted by '+esc(x.sb)+'</small>':''}${x.hof?'<br>'+esc(x.hof):''}</div>`).join('')}
+async function form(){gpsStart();const r=S.rows[V.h],lk=r.s=='Submitted'||!!(r.mn&&r.mn.Locked=='1'),d=lk?'disabled':'',back=`<button class=s onclick="V.h=null;render()">← Back</button><h3>Block ${r.b} · HH ${esc(r.h)}</h3>`;
+ if(r.imp)return M.innerHTML=back+`<div class="c d"><div class=h>✔ Already submitted</div>Submitted by: <b>${esc(r.sb)||'-'}</b><br><small>This household came from the uploaded list as already submitted. It is locked: no data entry, GPS or photos are needed.</small></div>`;
+ const p1=await g(pk(r,'h')),p2=await g(pk(r,'d')),ol=!!(r.mn&&r.mn.OutLoc=='Yes'),sel=ol?'Draft':(r.sel!=null?r.sel:(r.s||''));
+ const slot=(t,l,img,la,lo)=>`<div class=c><div class=h>${l}</div>${img?`<img src="${img}">`:'<p style=color:#778>No photo captured yet.</p>'}Latitude: ${la||'-'} &nbsp; Longitude: ${lo||'-'}<br>${r.gp&&r.gp[t]?'<small style=color:#e69500>Location pending: it is filled in automatically when a GPS fix is received (keep the app open).</small><br>':''}${lk?'':`<button onclick="snap('${t}')">📷 ${img?'Retake photo':'Take photo'}</button>`}</div>`;
+ M.innerHTML=back+(lk&&r.s=='Draft'?'<div class="c lockb"><b>🔒 Locked (Draft)</b><br><small>This household was saved as Draft and is locked. Only the administrator can unlock it.</small></div>':'')+`<div class=c><div class=lb>Head of family name</div><input id=hof value="${esc(r.hof)}" ${d}><div class=lb>Contact number</div><input id=hct type=tel inputmode=tel placeholder="Contact number (e.g. 03001234567)" value="${esc(r.mn&&r.mn.Contact)}" ${d}><div class=lb>Out of location change</div><select id=olc ${d} onchange="olT()"><option value="">No - inside the block location</option><option value=1 ${ol?'selected':''}>Yes - out of location change</option></select></div>`+'<div id=codes>'+Object.keys(r.v).map(k=>card(k,r,lk)).join('')+'</div>'+
+ slot('h','Photo 1 · Respondent / in front of the house',p1,r.lat,r.lng)+slot('d','Photo 2 · Door marking',p2,r.lat2,r.lng2)+
+ `<div class=c><div class=lb>Status</div><select id=sts ${d||(ol?'disabled':'')} onchange="remL()"><option value="">-- Select status --</option><option ${sel=='Draft'?'selected':''}>Draft</option><option ${sel=='Submitted'?'selected':''}>Submitted</option></select><div class=lb id=rl></div><textarea id=rem rows=3 placeholder="Remarks" ${d}>${esc(r.rem)}</textarea>${lk?'':'<button onclick=saveF()>Save</button>'}</div>`;olT()}
+function olT(){const o=$('#olc'),on=!!(o&&o.value),c=$('#codes'),s=$('#sts');if(c)c.style.display=on?'none':'block';if(s){if(on){s.value='Draft';s.disabled=true}else if(o&&!o.disabled)s.disabled=false}remL()}
+function remL(){const s=$('#sts').value;$('#rl').textContent='Remarks (required for Submitted and Draft)'}
+// reads the screen into the row; returns the number of missing mandatory entries (needed for Submitted)
+function collect(r){r.hof=$('#hof').value.trim();r.rem=$('#rem').value.trim();r.sel=$('#sts').value;r.a=r.a||{};r.mn=r.mn||{};const ct=(($('#hct')||{}).value||'').replace(/[\s-]/g,'');if(ct)r.mn.Contact=ct;else delete r.mn.Contact;const olc=$('#olc');if(olc){if(olc.value)r.mn.OutLoc='Yes';else delete r.mn.OutLoc}let miss=0;const Q=(at,k)=>[...document.querySelectorAll(`[${at}="${k}"]`)];
+ for(const k of Object.keys(r.v)){
+  if(bool(k,r.v[k])){const stb=document.querySelector(`[data-stb="${k}"]`);if(stb&&stb.checked){r.mn['ST_'+k]='1';delete r.mn['NE_'+k];r.a[k]=null;if(r.v[k]===false)r.mn[k]='-';else delete r.mn[k];continue}else delete r.mn['ST_'+k];let bne=0;Q('data-bk',k).forEach(i=>{if(i.checked){if(i.dataset.v=='2')bne=1;else r.v[k]=i.dataset.v=='1'}});if(bne)r.mn['NE_'+k]='1';else delete r.mn['NE_'+k];r.a[k]=null;Q('data-k',k).forEach(i=>{if(i.checked)r.a[k]=i.dataset.v=='1'});
+   let sb='',sa='';if(isSol(k)){const x=document.querySelector('[data-sol=b]'),y=document.querySelector('[data-sol=a]');sb=r.v[k]===true&&!bne&&x?x.value.trim():'';sa=r.a[k]===true&&y?y.value.trim():'';if(r.a[k]===true&&!sa)miss++}
+   if(sb||sa)r.mn[k]=sb+'|'+sa;else if(r.v[k]===false)r.mn[k]='-';else delete r.mn[k];
+   if(r.a[k]==null)miss++;continue}
+  const n=nOf(r.v[k]),m=isMem(k)&&n>1,c=cf(k)||{},B=Array(n).fill(''),A=Array(n).fill(''),N=Array(n).fill('');
+  Q('data-bk',k).forEach(e=>B[+e.dataset.i]=rd(e));const NE=Array(n).fill(0);Q('data-bk',k).forEach(e=>{if(e.tagName=='SELECT'&&e.value=='NE')NE[+e.dataset.i]=1});document.querySelectorAll(`[data-nek="${k}"]`).forEach(e=>{if(e.checked)NE[+e.dataset.i]=1});if(NE.some(x=>x))r.mn['NE_'+k]=NE.join('|');else delete r.mn['NE_'+k];Q('data-k',k).forEach(e=>A[+e.dataset.i]=rd(e));Q('data-nm',k).forEach(e=>N[+e.dataset.i]=e.value.trim().replace(/[|;:]/g,' '));
+  const ST=Array(n).fill(0);document.querySelectorAll(`[data-stk="${k}"]`).forEach(e=>{if(e.checked)ST[+e.dataset.i]=1});if(ST.some(x=>x))r.mn['ST_'+k]=ST.join('|');else delete r.mn['ST_'+k];
+  {const og=parts(r.v[k])||[r.v[k]];ST.forEach((x,i)=>{if(x){B[i]=og[i]!=null&&isMk(og[i])?String(og[i]).trim():'';A[i]='';NE[i]=0}})}if(NE.some(x=>x))r.mn['NE_'+k]=NE.join('|');else delete r.mn['NE_'+k];
+  if(B.some(x=>x))r.v[k]=n>1?B.join('|'):cast(B[0]);
+  r.a[k]=A.some(x=>x)?(n>1?A.join('|'):cast(A[0])):null;
+  r.mn[k]=m&&N.some(x=>x)?N.join('|'):'-';
+  if(N.some((x,i)=>!ST[i]&&((m&&!x)||(!B[i]&&!NE[i])||!A[i])))miss++;
+  if(c.other&&[...B,...A].some(x=>x==String(c.other)))miss++}
+ return miss}
+async function saveF(){const r=S.rows[V.h],miss=collect(r),ol=r.mn.OutLoc=='Yes',sv=ol?'Draft':r.sel;
+ if(!sv)return alert('Please select a status (Draft or Submitted).');
+ if(r.mn.Contact&&!/^\d{10,13}$/.test(r.mn.Contact))return alert('Please enter a valid contact number (digits only, 10 to 13 digits).');
+ if(!r.rem)return alert('Remarks are required for both Submitted and Draft'+(ol?' (out of location change)':'')+'.');
+ if(ol){if(!await g(pk(r,'h'))&&!await g(pk(r,'d')))return alert('For an out of location change please take at least one GPS photo (house photo or door marking) at the place where you are opening / submitting this form.');
+  if(!confirm('This household will be saved as Draft (out of location change) and locked. Only the administrator can unlock it. Continue?'))return}
+ else if(sv=='Submitted'){if(miss||!r.hof||!await g(pk(r,'h'))||!await g(pk(r,'d')))return alert('To submit, please complete every member name, Before and After entry (or tick "Same in tab" / "Not editable in app"), the head of family name and both photos.');
+  if(!confirm('A submitted household is locked and cannot be edited. Continue?'))return}
+ else if(!confirm('A Draft is locked after saving and cannot be edited again until the administrator unlocks it. Continue?'))return;
+ r.s=sv;if(sv=='Draft')r.mn.Locked='1';else delete r.mn.Locked;delete r.sel;r.dirty=(r.dirty||0)+1;await st('S',S);V.h=null;render();sync()}
+function fit(c,mx){mx=mx||100000;let s=c;for(let k=0;k<10;k++){for(let q=.8;q>=.5;q-=.05){const d=s.toDataURL('image/jpeg',q);if(d.length*.75<=mx)return d}const t=document.createElement('canvas');t.width=Math.round(s.width*.9);t.height=Math.round(s.height*.9);t.getContext('2d').drawImage(s,0,0,t.width,t.height);s=t}return s.toDataURL('image/jpeg',.45)}
+// ---------- GPS + CAMERA (fully offline: GPS needs only satellites; a photo never waits more than 10 seconds for the location) ----------
+let GPS=null,GW=null,GE=0;try{GPS=JSON.parse(localStorage.getItem('gps')||'null')}catch(e){}
+const pg=()=>!!(S&&S.rows&&Object.values(S.rows).some(r=>r.gp)),fresh=()=>GPS&&Date.now()-GPS.t<=5000?GPS:null,
+mkFix=p=>({la:p.coords.latitude.toFixed(6),lo:p.coords.longitude.toFixed(6),ac:Math.round(p.coords.accuracy),t:Date.now()});
+function gset(p){GE=0;GPS=mkFix(p);try{localStorage.setItem('gps',JSON.stringify(GPS))}catch(e){}fillPending(GPS);return GPS}
+// a photo taken without a GPS fix receives the first fix that arrives within 3 minutes (the user has not moved far by then)
+function fillPending(f){if(!S||!S.rows)return;let ch=0;Object.values(S.rows).forEach(r=>{const p=r.gp;if(!p)return;[['h','lat','lng'],['d','lat2','lng2']].forEach(([t,a,b])=>{if(p[t]){if(Date.now()-p[t]<18e4){r[a]=f.la;r[b]=f.lo;r.dirty=(r.dirty||0)+1;ch=1}delete p[t]}});if(!p.h&&!p.d)delete r.gp});if(ch){st('S',S);netUI()}}
+function gpsStart(){if(GW!=null||!navigator.geolocation)return;
+ GW=navigator.geolocation.watchPosition(gset,e=>{GE=e.code;if(e.code!=1){gpsStop();setTimeout(()=>{if(V.h||pg())gpsStart()},3000)}},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
+function gpsStop(){if(GW!=null){try{navigator.geolocation.clearWatch(GW)}catch(e){}GW=null}}
+const gpsTxt=()=>{const f=fresh();if(f)return `📍 GPS ready (accuracy ±${f.ac} m)`;return GE==1?'⚠ Location permission is denied. Allow location access for this app in the browser / phone settings.':'📡 Searching for GPS... (works without internet; a clear view of the sky gives the best accuracy)'};
+// Best fix within 10 seconds: only fresh satellite readings are used (no cached position); it stops early when the accuracy is 10 m or better
+function bestFix(){return new Promise(res=>{if(!navigator.geolocation)return res(null);let best=fresh(),done=0,w=null;
+ const fin=()=>{if(done)return;done=1;clearInterval(iv);if(w!=null)navigator.geolocation.clearWatch(w);if(best)gset({coords:{latitude:+best.la,longitude:+best.lo,accuracy:best.ac}});res(best)},
+ take=p=>{const f=mkFix(p);if(!best||f.ac<best.ac)best=f;if(best.ac<=10)fin()},t0=Date.now(),iv=setInterval(()=>{if(Date.now()-t0>=10000)fin()},250);
+ w=navigator.geolocation.watchPosition(take,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:10000});
+ navigator.geolocation.getCurrentPosition(take,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:10000});if(best&&best.ac<=10)fin()})}
+// live camera: the picture is frozen at the tap, then the stamp (coordinates, accuracy, date and time) is added. Resolves {d,f,la,lo,tm} or null when cancelled
+function liveShot(line,mx,note){return new Promise(async resolve=>{let v=document.createElement('video'),stm;gpsStart();
+  let cm=localStorage.getItem('cam')||'environment';
+  const open=async m=>{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:m},width:{ideal:1280}},audio:false});if(stm)stm.getTracks().forEach(x=>x.stop());stm=s;v.srcObject=s;v.setAttribute('playsinline','');v.muted=true;await v.play();v.style.transform=m=='user'?'scaleX(-1)':''};
+  try{await open(cm)}catch(e){alert('Camera permission is required.');return resolve(null)}
+  const o=document.createElement('div');o.style='position:fixed;inset:0;background:#000;z-index:99;text-align:center;overflow:auto';o.appendChild(v);v.style.width='100%';
+  o.insertAdjacentHTML('beforeend','<div id=gs style="color:#fff;padding:8px;font-size:14px"></div><div style="padding:10px"><button id=sh style="font-size:20px">📷 Capture</button> <button class=s id=sw>🔄 Front / Back camera</button> <button class=x id=cx>Cancel</button></div>');document.body.appendChild(o);
+  let busy=0;const gs=()=>{const e=$('#gs');if(e&&!busy)e.textContent=gpsTxt()};gs();const iv=setInterval(gs,1000);
+  const end=r=>{clearInterval(iv);stm.getTracks().forEach(x=>x.stop());o.remove();resolve(r)};$('#cx').onclick=()=>end(null);$('#sw').onclick=async()=>{if(busy)return;const n=cm=='user'?'environment':'user';try{await open(n);cm=n;localStorage.setItem('cam',n)}catch(e){alert('This camera could not be opened.')}};
+  $('#sh').onclick=async()=>{if(busy)return;busy=1;$('#sh').disabled=1;$('#cx').disabled=1;$('#sw').disabled=1;
+   const tm=new Date().toLocaleString(),w=960,h=Math.round(v.videoHeight*w/v.videoWidth),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(v,0,0,w,h);
+   $('#gs').textContent='⏳ Photo captured. Getting the exact location (maximum 10 seconds)...';
+   const f=await bestFix(),la=f?f.la:'',lo=f?f.lo:'';
+   const hb=note?118:92;x.fillStyle='#000b';x.fillRect(0,h-hb,w,hb);x.fillStyle='#fff';x.font='bold 20px Arial';x.fillText(line,8,h-hb+26);
+   x.fillText(f?`Lat ${la}  Lng ${lo}  (accuracy ±${f.ac} m)`:'GPS location pending',8,h-hb+52);x.fillText(tm,8,h-hb+78);if(note){x.fillStyle='#ffd27a';x.fillText(note,8,h-hb+104)}
+   end({d:fit(c,mx),f,la,lo,tm})}})}
+function snap(t){const r=S.rows[V.h];collect(r);st('S',S);const ol=r.mn&&r.mn.OutLoc=='Yes',L=t=='h'?'RESPONDENT / HOUSE':'DOOR MARKING',nb=Object.values(S.rows).filter(x=>x.b==r.b).length||1,mx=Math.max(20000,Math.min(100000,Math.floor(3.5e6/(nb*2))));
+ liveShot(`Block ${r.b} | HH ${r.h} | ${L}`,mx,ol?'OUT OF LOCATION: place where this form is opened / submitted':'').then(async x=>{if(!x)return;
+  await st(pk(r,t),x.d);r.pu=r.pu||{};r.pu[t]=1;if(t=='h'){r.lat=x.la;r.lng=x.lo;r.pt=x.tm}else{r.lat2=x.la;r.lng2=x.lo;r.pt2=x.tm}
+  r.gp=r.gp||{};if(x.f)delete r.gp[t];else r.gp[t]=Date.now();if(!r.gp.h&&!r.gp.d)delete r.gp;
+  r.dirty=(r.dirty||0)+1;await st('S',S);form()})}
+
+// ---------- ADMIN ----------
+const cntH=()=>{const c={pending:0,assigned:0,complete:0};S.blocks.forEach(b=>c[b.s]++);return `<div><h2 style=color:#c0392b>${c.pending}</h2>Pending</div><div><h2 style=color:#e69500>${c.assigned}</h2>Assigned</div><div><h2 style=color:#1e8e3e>${c.complete}</h2>Complete</div>`},cnt=()=>{const e=$('#cnt');if(e)e.innerHTML=cntH()};
+function admin(){
+ M.innerHTML=hdr()+`<div class="c g3" id=cnt>${cntH()}</div><div class=c id=dash></div><div class=c id=free></div>
+ <div class=c><div class=h>Upload block data (.xlsx or .csv)</div><input type=file id=f accept=".xlsx,.xls,.csv"><button id=ub onclick=up()>Upload</button><div id=um style="margin-top:6px;font-weight:600"></div></div>
+ <div class=c><div class=h>Tools</div><button onclick="xl('')">⬇ All data (Excel)</button><button onclick="zp('')">⬇ All photos (ZIP)</button><button class=s onclick="V.all=1;render()">📊 Full blocks table</button><button class=s onclick="V.us=1;render()">👥 Manage users</button></div>
+ <input id=q placeholder="🔍 Search block..." oninput=admin2()><div id=L></div>`;dash();admin2();freeM()}
+function freeM(){const e=$('#free');if(!e)return;const busy=new Set(S.blocks.filter(b=>b.s=='assigned').map(b=>String(b.to))),L=(S.users||[]).filter(u=>u[2]=='member'),f=L.filter(u=>!busy.has(String(u[0])));
+ e.innerHTML=`<div class=h>Members without an assigned block (${f.length} of ${L.length})</div>`+(f.length?f.map(u=>`<span class=pill style=background:#c0392b>${esc(u[1])}</span>`).join(''):'<small>✔ Every member has a block assigned.</small>')+`<br><small>Pending blocks waiting for assignment: ${S.blocks.filter(b=>b.s=='pending').length}</small>`}
+function usr(){M.innerHTML=`<button class=s onclick="V.us=0;render()">← Back</button><div class=c><div class=h>Add user</div><input id=nu placeholder="CNIC / Username"><input id=np placeholder=Password><input id=nn placeholder="Full name"><select id=nr><option>member</option><option>admin</option></select><button onclick=au()>Add user</button></div>`+S.users.map(u=>`<div class=c>${esc(u[1])} — ${esc(u[0])} <span class=badge style=background:#1e5aa8>${u[2]}</span></div>`).join('')}
+async function au(){try{await post({act:'adduser',nu:$('#nu').value.trim(),np:$('#np').value,nn:$('#nn').value.trim(),nr:$('#nr').value});await sync();usr()}catch(e){alert(e)}}
+async function ua(b){if(confirm('Unassign block '+b+'?')){try{await post({act:'unassign',b});await sync()}catch(e){alert(e)}}}
+async function ul(b){if(confirm('Unlock block '+b+'? The same member can edit it again (households return to Draft; data is kept).')){try{await post({act:'unlock',b});await sync()}catch(e){alert(e)}}}
+async function as(b){const x=S.blocks.find(y=>y.b==b);if(x.s=='complete'&&!confirm('This block was completed by '+nm(x.by)+'. Assign it again? (Households return to Draft; data is kept.)'))return;try{await post({act:'assign',b,to:$('#s'+b).value});await sync()}catch(e){alert(e)}}
+const nm=c=>(S.users.find(u=>u[0]==c)||[])[1]||c||'—',sel=b=>`<select id="s${b.b}">${S.users.filter(u=>u[2]=='member').map(u=>`<option value=${u[0]}>${esc(u[1])} - ${u[0]}</option>`).join('')}</select>`,
+asg=b=>b.s=='pending'?sel(b)+`<button onclick="as('${b.b}')">Assign</button>`:b.s=='assigned'?`<button class=x onclick="ua('${b.b}')">Unassign</button>`:sel(b)+`<button onclick="as('${b.b}')">Reassign</button><button class=s onclick="ul('${b.b}')">🔓 Unlock</button>`,SC={pending:'#c0392b',assigned:'#e69500',complete:'#1e8e3e'};
+function admin2(){const q=($('#q')||{}).value||'',T=V.tab||'all',cnt=s=>S.blocks.filter(b=>b.s==s).length,tab=(k,l)=>`<button class="${T==k?'':'s'}" onclick="V.tab='${k}';admin2()">${l}</button>`;
+ $('#L').innerHTML=`<div>${tab('all','All ('+S.blocks.length+')')}${tab('pending','Pending ('+cnt('pending')+')')}${tab('assigned','Assigned ('+cnt('assigned')+')')}${tab('complete','Complete ('+cnt('complete')+')')}</div>`+
+ (S.blocks.filter(b=>(T=='all'||b.s==T)&&b.b.includes(q)).map(b=>`<div class="c ${b.s=='complete'?'d':b.s=='assigned'?'a':'p'}"><b>Block ${b.b}</b> (${b.n||0} HH) <span class=badge style=background:${SC[b.s]}>${b.s}</span><br>Assigned to: ${b.to?esc(nm(b.to))+' ('+b.to+')':'—'}<br>Start (assigned): ${esc(b.st)||'—'}<br>End (completed by member): ${esc(b.en)||'—'}<br>${b.s=='complete'?'Completed by':'Last completed by'}: ${b.by?esc(nm(b.by))+' ('+b.by+')':'—'}<br>${asg(b)}<button class=s onclick="V.hb='${b.b}';render()">View households</button><button class=s onclick="xl('${b.b}')">Download Excel</button><button class=s onclick="zp('${b.b}')">Download photos (ZIP)</button></div>`).join('')||'<div class=c>No blocks in this tab. Upload data first if the list is empty.</div>')}
+
+function hhd(){const r=(V.hrows||[]).find(x=>x.id==V.hd);if(!r){V.hd=0;return render()}
+ M.innerHTML=`<button class=s onclick="V.hd=0;render()">← Back</button><h3>Block ${esc(r.b)} · HH ${esc(r.h)}</h3><div class=c><b>Status:</b> ${r.s||'—'}${r.imp?' (imported as already submitted)':''}<br><b>Submitted by:</b> ${esc(r.sb)||'—'}<br><b>Submitted at:</b> ${esc(r.sa)||'—'}<br><b>Head of family:</b> ${esc(r.hof)||'—'}<br><b>Contact:</b> ${esc(r.mn&&r.mn.Contact)||'—'}<br><b>Remarks:</b> ${esc(r.rem)||'—'}<br><b>Out of location change:</b> ${r.mn&&r.mn.OutLoc=='Yes'?'Yes':'No'}<br><b>Locked:</b> ${(r.s=='Submitted'||(r.mn&&r.mn.Locked=='1'))?'Yes':'No'}<br><b>House photo:</b> ${esc(r.lat)} ${esc(r.lng)} ${esc(r.pt)}<br><b>Door photo:</b> ${esc(r.lat2)} ${esc(r.lng2)} ${esc(r.pt2)}${((r.s=='Submitted'&&!r.imp)||(r.mn&&r.mn.Locked=='1'))?`<br><button onclick="uhh('${esc(r.b)}','${esc(r.id)}')">🔓 Unlock household</button>`:''}</div>`+
+ Object.keys(r.v).map(k=>{let b;if(bool(k,r.v[k])&&stOf(r,k)[0]){b='<b>Same in tab</b>'}else if(bool(k,r.v[k])){const s=solv(r,k);b=`<div class=g><div><div class=lb>Before</div>${neOf(r,k)[0]?'Not editable in app':yn(r.v[k])}${s[0]?' ('+esc(s[0])+')':''}</div><div><div class=lb>After</div>${yn(r.a&&r.a[k])}${s[1]?' ('+esc(s[1])+')':''}</div></div>`}
+  else b='<table><tr><th>Member</th><th>Before</th><th>After</th></tr>'+mem(k,r).map(m=>`<tr><td>${esc(m.n)||'—'}</td><td>${esc(lab(k,m.b))||'—'}</td><td>${esc(lab(k,m.a))||'—'}</td></tr>`).join('')+'</table>';
+  return `<div class=c><div class=h>${esc(k)}</div>${dsc(k)?`<div class=ds>${esc(dsc(k))}</div>`:''}${b}</div>`}).join('')}
+async function uhh(b,id){if(!confirm('Unlock this household? The member can edit it again (a Submitted form returns to Draft).'))return;try{await post({act:'unlock_hh',b,id});const d=await post({act:'rows',b});V.hrows=d.rows;V.hrb=b;render()}catch(e){alert(typeof e=='string'?e:'No internet connection.')}}
+async function hhv(){const bk=`<button class=s onclick="V.hb=0;render()">← Back</button>`;M.innerHTML=bk+'<div class=c>Loading...</div>';
+ try{const d=await post({act:'rows',b:V.hb});V.hrows=d.rows;V.hrb=V.hb;M.innerHTML=bk+`<div class=c style=overflow:auto><div class=h>Block ${V.hb} — ${d.rows.length} households</div><table><tr style="background:#1e5aa8;color:#fff"><th>HH</th><th>Anomalies</th><th>Status</th><th>Submitted by</th><th>Head of family</th><th>Remarks</th><th>House lat/lng</th><th>Door lat/lng</th></tr>`+d.rows.map(r=>`<tr style="border-bottom:1px solid #ddd;cursor:pointer" onclick="V.hd='${r.id}';render()"><td>${esc(r.h)}</td><td>${Object.keys(r.v).length}</td><td>${r.s||'—'}${r.imp?' <small>(imported)</small>':''}</td><td>${esc(r.sb)}</td><td>${esc(r.hof)}</td><td>${esc(r.rem)}</td><td>${esc(r.lat)} ${esc(r.lng)}</td><td>${esc(r.lat2)} ${esc(r.lng2)}</td></tr>`).join('')+'</table></div>'}catch(e){M.innerHTML=bk+'<div class=c style=color:red>'+(e.message||e)+'</div>'}}
+function allv(){M.innerHTML=`<button class=s onclick="V.all=0;render()">← Back</button><div class=c style=overflow:auto><div class=h>All blocks (${S.blocks.length})</div><table><tr style="background:#1e5aa8;color:#fff"><th>Block</th><th>HH</th><th>Status</th><th>Assigned to</th><th>Start</th><th>End</th><th>Completed by</th><th>Action</th></tr>`+
+ S.blocks.map(b=>`<tr style="border-bottom:1px solid #ddd"><td>${b.b}</td><td>${b.n||''}</td><td style=color:${SC[b.s]};font-weight:700>${b.s}</td><td>${esc(nm(b.to))}</td><td>${esc(b.st)||'—'}</td><td>${esc(b.en)||'—'}</td><td>${esc(nm(b.by))}</td><td>${asg(b)}<button class=s onclick="V.all=0;V.hb='${b.b}';render()">View</button></td></tr>`).join('')+'</table></div>'}
+async function up(){const f=$('#f').files[0],m=$('#um'),bt=$('#ub');if(!f){m.style.color='#c0392b';return m.textContent='Please choose a file first (.xlsx or .csv).'}
+ bt.disabled=1;m.style.color='#17478a';m.textContent='Reading file (large files can take 1-2 minutes)...';
+ try{await sleep(50);const wb=XLSX.read(await f.arrayBuffer()),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null,raw:true}),H=a[0].map(x=>String(x||'').trim());
+ const bi=H.findIndex(x=>/^block$/i.test(x)),hi=H.findIndex(x=>/^hh\s*(#|no\.?)$/i.test(x)),ei=H.findIndex(x=>/^enumerator$/i.test(x)),A=ei>=0?ei+1:11;
+ if(bi<0||hi<0)throw 'Could not find the "Block" and "HH#" (or "HH No.") columns in the header row.';
+ const cv=v=>{if(typeof v=='string'){const t=v.trim(),u=t.toUpperCase();if(u=='TRUE')return true;if(u=='FALSE')return false;if(/^\d+(\.\d+)?$/.test(t))return Number(t);return t===''?null:t}return v},G={};
+ for(let i=1;i<a.length;i++){const x=a[i];if(!x||x[bi]==null||x[hi]==null)continue;const o={id:x[bi]+'_'+x[hi],b:String(x[bi]),h:String(x[hi]),m:[]};
+  for(let j=0;j<A;j++)o.m.push(cv(x[j]));o.r=[];for(let j=A;j<H.length;j++)o.r.push(cv(x[j]));o.k=(G[o.b]=G[o.b]||[]).length;G[o.b].push(o)}
+ a.length=0;merge(await post({act:'pull'}));const Q=[];let skip=0,tot=0;
+ Object.keys(G).sort().forEach(k=>{const e=S.blocks.find(b=>b.b==k),done=e?e.n||0:0;tot+=G[k].length;if(done>=G[k].length){skip+=G[k].length;return}skip+=done;G[k].slice(done).forEach(r=>Q.push(r))});
+ if(!tot)throw 'No data rows were found in the file.';if(!Q.length){m.style.color='#1e8e3e';m.textContent=`All ${tot} rows already exist.`;bt.disabled=0;return}
+ const t0=Date.now(),mh=H.slice(0,A);let n=0,sz=500,i=0;
+ while(i<Q.length){let ok=0;for(let t=0;t<5&&!ok;t++){const part=Q.slice(i,i+sz);try{const d=await post({act:'upload',mh,ah:H.slice(A),ei,rows:part});n+=d.ok;i+=part.length;ok=1}
+  catch(er){if(typeof er=='string')throw er;sz=Math.max(50,sz>>1);m.style.color='#e69500';m.textContent=`Network or server is slow. Retrying ${t+1}/5 (batch ${sz} rows)...`;await sleep(3000*(t+1))}}
+  if(!ok)throw 'The server is not responding (Failed to fetch). Check the internet connection and press Upload again; it will resume where it stopped.';
+  const el=(Date.now()-t0)/1000,left=Math.max(1,Math.round(el/Math.max(i,1)*(Q.length-i)/60));m.style.color='#17478a';m.textContent=`Uploading: ${i} / ${Q.length} rows (${Math.round(i*100/Q.length)}%) - about ${left} min left. Keep this page open.`}
+ await sync();const m2=$('#um');if(m2){m2.style.color='#1e8e3e';m2.textContent=`✔ Upload complete: ${n} new rows in ${Object.keys(G).length} blocks (${skip} already existed). Blocks are arranged automatically.`}}
+ catch(e){m.style.color='#c0392b';m.textContent='❌ Upload failed: '+(e.message||e)+' — press Upload again to resume.'}bt.disabled=0}
+
+// ---------- REPORT WORKBOOK (admin: all / one block, member: own block) ----------
+// Sheet 1 "HH Report": one row per household. Sheet 2 "Changes": one line per member / code (what was before and what changed to after).
+function repBook(rows,mh,ah,ex){const K=ah.filter(k=>rows.some(r=>k in r.v)),xv=v=>v===true?'Yes':v===false?'No':v==null?'':v,mc=k=>isMem(k)&&rows.some(r=>k in r.v&&!bool(k,r.v[k]));
+ const W=[[...mh,'Head of Family','Contact Number','Status','Submitted By','Submitted At','Remarks',...K.flatMap(k=>[k+' Before',k+' After',...(mc(k)?[k+' (Name/Before/After)']:[])]),'House Lat','House Lng','House Photo Time','Door Lat','Door Lng','Door Photo Time',...(ex?ex.h:[])]];
+ rows.forEach(r=>W.push([...r.m,r.hof,(r.mn&&r.mn.Contact)||'',r.s||'',r.sb||'',r.sa||'',r.rem,...K.flatMap(k=>{const x=mc(k);if(!(k in r.v))return['','',...(x?['']:[])];const v=r.v[k];
+  if(bool(k,v)){if(stOf(r,k)[0])return['Same in tab','Same in tab',...(x?['']:[])];const s=solv(r,k),a=r.a?r.a[k]:null;return[(neOf(r,k)[0]?'Not editable in app':xv(v))+(s[0]?' ('+s[0]+')':''),xv(a)+(s[1]?' ('+s[1]+')':''),...(x?['']:[])]}
+  const sx=stOf(r,k).some(x=>x);return[isB(v)?'':(sx||neOf(r,k).some(x=>x)?mem(k,r).map(m=>m.b).join('|'):v),sx?mem(k,r).map(m=>m.a).join('|'):(r.a&&r.a[k]!=null?r.a[k]:''),...(x?[mem(k,r).map(m=>m.n+'/'+m.b+'/'+m.a).join('|')]:[])]}),r.lat,r.lng,r.pt,r.lat2,r.lng2,r.pt2,...(ex?ex.f(r):[])]));
+ const C=[['Block','HH No','Status','Submitted By','Code','Description','Member','Before','After']];
+ rows.forEach(r=>K.forEach(k=>{if(!(k in r.v))return;const v=r.v[k],base=[r.b,r.h,r.s||'',r.sb||'',k,dsc(k)];
+  if(bool(k,v)){if(stOf(r,k)[0]){C.push([...base,'','Same in tab','Same in tab']);return}const s=solv(r,k);C.push([...base,'',(neOf(r,k)[0]?'Not editable in app':lab(k,v))+(s[0]?' ('+s[0]+')':''),lab(k,r.a&&r.a[k])+(s[1]?' ('+s[1]+')':'')]);return}
+  mem(k,r).forEach(m=>C.push([...base,m.n,lab(k,m.b),lab(k,m.a)]))}));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(W),'HH Report');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(C),'Changes');return wb}
+async function mdl(b,btn){const bl=S.blocks.find(x=>x.b==b)||{};let rows=Object.values(S.rows).filter(x=>x.b==b),mh=S.mh,ah=S.ah;const t=btn&&btn.textContent;if(btn)btn.textContent='Preparing...';
+ try{if(bl.s=='complete'||!rows.length||!mh){try{const d=await post({act:'myrows',b});rows=d.rows;mh=d.mh;ah=d.ah}catch(e){if(typeof e=='string')throw e;if(!rows.length||!mh)throw 'Internet connection is required to download a completed block. Please connect to the internet and try again.'}}
+  if(!rows.length)throw 'No households found for this block.';
+  rows.sort((x,y)=>String(x.h).localeCompare(String(y.h),undefined,{numeric:true}));XLSX.writeFile(repBook(rows,mh,ah),'Block_'+b+'_Report.xlsx')}
+ catch(e){alert(e.message||e)}if(btn)btn.textContent=t}
+async function xl(b){const L=b?[b]:S.blocks.map(x=>x.b),D=[];let mh=[],ah=[],i=0;
+ for(const k of L){$('#st').textContent=`Downloading ${++i}/${L.length}`;const d=await post({act:'rows',b:k});mh=d.mh;ah=d.ah;D.push(...d.rows)}
+ const bl=x=>S.blocks.find(y=>y.b==x.b)||{};
+ XLSX.writeFile(repBook(D,mh,ah,{h:['Block Status','Assigned To','Completed By'],f:r=>{const s=bl(r);return[s.s||'',s.to?nm(s.to):'',s.by?nm(s.by):'']}}),'block_'+(b||'all')+'.xlsx');$('#st').textContent=''}
+const lsGo=(st,b)=>{V.ls={st,b:b||'',range:V.dt||'all'};render()};
+function dash(){const e=$('#dash');if(!e)return;const T=V.dt||'all',F={today:['s1','d1'],yesterday:['s2','d2'],all:['s','d']},[fs,fd]=F[T],D=(S.stats||[]).slice().sort((x,y)=>x.b.localeCompare(y.b,undefined,{numeric:true})),bs=b=>S.blocks.find(x=>x.b==b)||{},
+ rows=T=='all'?D:D.filter(x=>x[fs]+x[fd]>0),tot=rows.reduce((a,x)=>({s:a.s+x[fs],d:a.d+x[fd],p:a.p+x.p}),{s:0,d:0,p:0}),tab=(k,l)=>`<button class="${T==k?'':'s'}" onclick="V.dt='${k}';dash()">${l}</button>`,
+ cb=(st,c,n)=>`<div class=cb style="color:${c}" onclick="lsGo('${st}')"><h2>${n}</h2>${st}</div>`,cl=(st,b,v,bg,fg)=>`<td style="background:${bg};color:${fg};font-weight:700;cursor:pointer" onclick="lsGo('${st}','${esc(b)}')">${v}</td>`;
+ e.innerHTML=`<div class=h>Progress: submitted, draft and pending forms</div>${tab('today','Today')}${tab('yesterday','Yesterday')}${tab('all','Overall')}<div class=g3 style="margin:8px 0">${cb('Submitted','#1e8e3e',tot.s)}${cb('Draft','#e69500',tot.d)}${cb('Pending','#c0392b',tot.p)}</div><small>Tap a count to see the list of forms.</small>`+
+ (S.stats?`<div style=overflow:auto><table><tr style="background:#1e5aa8;color:#fff"><th>Block</th><th>Assigned to</th><th>Submitted</th><th>Draft</th><th>Pending</th><th>Total</th></tr>`+(rows.map(x=>{const b=bs(x.b);return `<tr style="border-bottom:1px solid #ddd;border-left:6px solid ${SC[b.s]||'#999'}"><td><b>${esc(x.b)}</b></td><td>${b.to?esc(nm(b.to)):'—'}</td>${cl('Submitted',x.b,x[fs],'#d4edda','#155724')}${cl('Draft',x.b,x[fd],'#ffe5b4','#8a5a00')}${cl('Pending',x.b,x.p,'#f8d7da','#842029')}<td>${x.t}</td></tr>`}).join('')||'<tr><td colspan=6 style=text-align:center>No activity for this period.</td></tr>')+'</table></div>':'<small> Loading... press Sync.</small>')+(T!='all'?'<br><small>Draft = forms last saved as Draft on that day. Pending = forms that currently have no status. The block border shows the block state (red pending, orange assigned, green complete).</small>':'')}
+async function lsv(){const L=V.ls,T={today:'Today',yesterday:'Yesterday',all:'Overall'}[L.range],COL={Submitted:'#1e8e3e',Draft:'#e69500',Pending:'#c0392b'}[L.st],bk=`<button class=s onclick="V.ls=null;render()">← Back</button>`,ti=`<h3 style="color:${COL}">${T} · ${L.st}${L.b?' · Block '+esc(L.b):''}</h3>`;
+ M.innerHTML=bk+ti+'<div class=c>Loading...</div>';
+ try{const d=await post({act:'list',st:L.st,range:L.range,b:L.b});
+  M.innerHTML=bk+ti+`<div class=c style=overflow:auto><div class=h>${d.total} form(s)${d.total>d.rows.length?' (showing the latest '+d.rows.length+')':''}</div><table><tr style="background:#1e5aa8;color:#fff"><th>Block</th><th>HH</th><th>Head of family</th><th>Status</th><th>${L.st=='Submitted'?'Submitted by / at':L.st=='Draft'?'Saved at':''}</th><th>Remarks</th></tr>`+
+  (d.rows.map(r=>`<tr style="border-bottom:1px solid #ddd;border-left:6px solid ${COL};cursor:pointer" onclick="lsOpen('${esc(r[0])}','${esc(r[2])}')"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[3])}</td><td style="color:${COL};font-weight:700">${esc(r[4])||'Pending'}</td><td>${L.st=='Pending'?'':esc(r[6])+(r[7]?'<br><small>'+esc(r[7])+'</small>':'<br><small>Imported</small>')}</td><td>${esc(r[5])}</td></tr>`).join('')||'<tr><td colspan=6 style=text-align:center>No forms found.</td></tr>')+'</table></div>'}
+ catch(e){M.innerHTML=bk+ti+'<div class=c style=color:red>'+(typeof e=='string'?esc(e):'No internet connection. The list needs an internet connection.')+'</div>'}}
+async function lsOpen(b,id){M.innerHTML='<div class=c>Loading...</div>';try{if(!V.hrows||V.hrb!=b){const d=await post({act:'rows',b});V.hrows=d.rows;V.hrb=b}V.hd=id;render()}catch(e){alert(typeof e=='string'?e:'No internet connection.');render()}}
+// ---------- ADMIN: MEMBER-WISE DAILY REPORT ----------
+const MB={date:'',rows:[]},today_=()=>new Date().toLocaleDateString('en-CA'),yday_=()=>new Date(Date.now()-864e5).toLocaleDateString('en-CA');
+function view_members(){if(!MB.date)MB.date=today_();M.innerHTML=hdr()+`<h3>👥 Member-wise Daily Report</h3><div class=c><div class=lb>Date</div><input type=date id=mbd value="${MB.date}" onchange="mbLoad(this.value)"><button class=s onclick="mbLoad(today_())">Today</button><button class=s onclick="mbLoad(yday_())">Yesterday</button><button class=s onclick="mbXls()">⬇ Excel</button><div id=mm style="font-weight:600;margin-top:6px"></div><small>Submitted / Draft / Out of location / Blocks completed are counted for the selected date. Running block columns show the current status of the block that is assigned right now.</small></div><div class=c style=overflow:auto><table id=mt></table></div>`;mbLoad(MB.date)}
+async function mbLoad(d){MB.date=d||today_();const m=$('#mm'),t=$('#mt'),i=$('#mbd');if(!m||!t)return;if(i)i.value=MB.date;m.textContent='Loading...';
+ try{const x=await post({act:'mstats',date:MB.date});MB.rows=x.rows.sort((a,b)=>a.n.localeCompare(b.n));
+  const T=MB.rows.reduce((a,r)=>({s:a.s+r.s,d:a.d+r.d,o:a.o+r.o,bc:a.bc+r.bc,rp:a.rp+r.rp}),{s:0,d:0,o:0,bc:0,rp:0});
+  m.textContent=`${MB.date}: Submitted ${T.s} · Draft ${T.d} (out of location: ${T.o}) · Blocks completed ${T.bc} · Pending HH in running blocks ${T.rp}`;
+  const c=(v,bg,fg)=>`<td style="background:${bg};color:${fg};font-weight:700;text-align:center">${v}</td>`;
+  t.innerHTML='<tr style="background:#1e5aa8;color:#fff"><th>Member</th><th>Submitted</th><th>Draft</th><th>Out of location (Draft)</th><th>Blocks completed</th><th>Running block</th><th>Running: Pending HH</th><th>Running: Draft</th><th>Running: Submitted</th></tr>'+
+  (MB.rows.map(r=>`<tr style="border-bottom:1px solid #ddd"><td><b>${esc(r.n)}</b><br><small>${esc(r.u)}</small></td>${c(r.s,'#d4edda','#155724')}${c(r.d,'#ffe5b4','#8a5a00')}${c(r.o,'#ffd9a8','#8a3b00')}${c(r.bc,'#d6e4f7','#17478a')}<td>${r.run.length?esc(r.run.join(', ')):'<small>No running block</small>'}</td>${c(r.run.length?r.rp:'—','#f8d7da','#842029')}${c(r.run.length?r.rd:'—','#fff','#8a5a00')}${c(r.run.length?r.rs:'—','#fff','#155724')}</tr>`).join('')||'<tr><td colspan=9 style=text-align:center>No members found.</td></tr>')}
+ catch(e){m.textContent='❌ '+(typeof e=='string'?e:'No internet connection. This report needs an internet connection.')}}
+function mbXls(){if(!MB.rows.length)return;saveTable([['Date','Member','Username','Submitted','Draft','Out of location (Draft)','Blocks completed','Running block','Running: Pending HH','Running: Draft','Running: Submitted'],...MB.rows.map(r=>[MB.date,r.n,r.u,r.s,r.d,r.o,r.bc,r.run.join(', '),r.run.length?r.rp:'',r.run.length?r.rd:'',r.run.length?r.rs:''])],`Member_Report_${MB.date}.xlsx`,'Members')}
+async function zp(b){const z=new JSZip(),L=b?[b]:S.blocks.map(x=>x.b);let i=0,c=0;for(const k of L){$('#st').textContent=`Photos ${++i}/${L.length}`;const d=await post({act:'photos',b:k});d.photos.forEach(p=>{z.file(k+'/'+p.n,p.d,{base64:true});c++})}
+ $('#st').textContent='';if(!c)return alert('No photos found.');dl(await z.generateAsync({type:'blob'}),'photos_'+(b||'all')+'.zip')}
+</script><script src="modules.js"></script></body></html>
