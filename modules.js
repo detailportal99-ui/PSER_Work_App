@@ -140,7 +140,7 @@ async function openT(i){const t=TA()[i];if(!t||!t.url||String(t.url).includes('P
  try{const j=await post({act:'pull'});S.blocks=j.blocks;merge(j);await st('S',S);LS=Date.now();setNet(true);render();sync(true)}catch(e){alert(typeof e=='string'?e:'Could not open this tehsil. Please check the internet connection.');backAll()}}
 function backAll(){S.role=S.sr||'district';S.api=null;S.tn='';S.sup=0;S.rows={};S.blocks=[];S.stats=null;V={};st('S',S);render()}
 function view_tehsils(){const lab='District Administrator';
- M.innerHTML=`<p><b>${esc(S.name)}</b> <span class=pill style=background:#17478a>${lab}</span> <button class=s onclick="tsLoad()">Refresh</button><button class=s onclick=logout()>Sign out</button></p><h3>🏛 Tehsils</h3><div id=tsr style="margin-bottom:8px"></div><div id=tsd style="color:#6b778a">Loading all tehsils...</div><div class=c><div class=h>Combined report</div><button onclick="tsXl(this)">⬇ All tehsils (Excel)</button><div id=tsm style="margin-top:6px;font-weight:600"></div></div>`;tsLoad()}
+ M.innerHTML=`<p><b>${esc(S.name)}</b> <span class=pill style=background:#17478a>${lab}</span> <button class=s onclick="tsLoad()">Refresh</button><button class=s onclick=logout()>Sign out</button></p><h3>🏛 Tehsils</h3><div id=tsr style="margin-bottom:8px"></div><div id=tsd style="color:#6b778a">Loading all tehsils...</div><div class=c><div class=h>Combined report · ${esc(typeof DISTRICT!="undefined"?DISTRICT:"")}</div><button onclick="tsXl(this)">⬇ All tehsils (Excel)</button> <button onclick="tsZip(this)">⬇ All tehsils photos (ZIP)</button><div id=tsm style="margin-top:6px;font-weight:600"></div></div>`;tsLoad()}
 function tsPaint(){const e=$('#tsd'),rg=TS.r;if(!e)return;
  $('#tsr').innerHTML=`<div style="display:inline-flex;background:#e6edf7;border-radius:12px;padding:4px;gap:2px">${[['today','Today'],['yesterday','Yesterday'],['all','All days']].map(([k,l])=>`<button onclick="TS.r='${k}';tsPaint()" style="margin:0;border:0;border-radius:9px;padding:8px 18px;font-weight:700;cursor:pointer;${rg==k?'background:#17478a;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)':'background:transparent;color:#17478a'}">${l}</button>`).join('')}</div>`;
  const T=TA(),z={s:0,d:0,o:0},AC=[['#1e5aa8','#3a7bd5'],['#0f766e','#14a89c'],['#5b3cc4','#7c5ce0'],['#b45309','#e08a1e']],
@@ -155,17 +155,43 @@ function tsPaint(){const e=$('#tsd'),rg=TS.r;if(!e)return;
    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #e8edf4;color:#6b778a;font-size:12px"><span>Total HH ${x.s.t} · Pending ${x.s.p}</span><b style="color:${ac[0]};font-size:13px">Open ▶</b></div></div></div>`}).join('');
  e.className='';e.style.background='transparent';e.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">${cards}</div>
   <div style="margin-top:14px;background:#17478a;color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center"><b>All tehsils</b><span>Submitted <b style="background:#e6f4ea;color:#1b7a34;border-radius:8px;padding:2px 9px">${z.s}</b></span><span>Draft due to error <b style="background:#fff3df;color:#a65d00;border-radius:8px;padding:2px 9px">${z.d}</b></span><span>Location changed <b style="background:#e7f0fd;color:#1e5aa8;border-radius:8px;padding:2px 9px">${z.o}</b></span></div>`}
-async function tsLoad(){const e=$('#tsd');if(!e)return;TS.data=[];tsPaint();
- await Promise.all(TA().map(async t=>{if(!t.url||String(t.url).includes('PASTE_'))return;let x;try{x={t,s:await postU(t.url,{act:'tstats'},S)}}catch(er){x={t,err:typeof er=='string'?er:'Not reachable. Check the internet connection.'}}TS.data.push(x);tsPaint()}))}
-// one workbook: summary sheet + the HH Report / Changes sheets of every connected tehsil (each sheet starts with a Tehsil column)
-async function tsXl(btn){const T=TL(),m=$('#tsm'),wb=XLSX.utils.book_new(),old=btn.textContent;btn.disabled=1;btn.textContent='Preparing...';m.style.color='';
- try{const sm=[['Tehsil','Total HH','Pending','Today: Submitted','Today: Draft due to error','Today: Location changed (Draft)','Yesterday: Submitted','Yesterday: Draft due to error','Yesterday: Location changed (Draft)','All days: Submitted','All days: Draft due to error','All days: Location changed (Draft)']];
+// the last numbers are kept on the phone, so the screen opens at once and then refreshes itself
+function tsCache(){try{return JSON.parse(localStorage.getItem('tsc')||'null')}catch(e){return null}}
+async function tsLoad(){const e=$('#tsd');if(!e)return;
+ if(!TS.data.length){const c=tsCache();if(c&&c.u==S.u)TS.data=c.d.map(x=>({t:TA().find(t=>t.n==x.n)||{n:x.n},s:x.s}))}
+ tsPaint();
+ await Promise.all(TA().map(async t=>{if(!t.url||String(t.url).includes('PASTE_'))return;let x;try{x={t,s:await postU(t.url,{act:'tstats'},S,45000)}}catch(er){const old=TS.data.find(y=>y.t.n==t.n&&!y.err);x=old||{t,err:typeof er=='string'?er:'Not reachable. Check the internet connection.'}}
+  TS.data=TS.data.filter(y=>y.t.n!=t.n);TS.data.push(x);tsPaint()}));
+ try{localStorage.setItem('tsc',JSON.stringify({u:S.u,d:TS.data.filter(x=>!x.err).map(x=>({n:x.t.n,s:x.s}))}))}catch(er){}}
+const DIST=typeof DISTRICT!='undefined'?DISTRICT:'District',DF=DIST.replace(/[^A-Za-z0-9]+/g,'_');
+const rt=async(f,n)=>{n=n||3;for(let i=0;;i++){try{return await f()}catch(e){if(i>=n-1||typeof e=='string')throw e;await new Promise(r=>setTimeout(r,700*(i+1)))}}};
+// all households of one tehsil: first chunk gives the total, the other chunks are fetched in parallel
+async function tsFetchAll(t,prog){const F=1500,first=await rt(()=>postU(t.url,{act:'allrows',from:0,n:F},S)),rows=first.rows.slice(),offs=[];for(let o=F;o<first.total;o+=F)offs.push(o);let d0=1;
+ await pool(offs,3,async o=>{const d=await rt(()=>postU(t.url,{act:'allrows',from:o,n:F},S));rows.push(...d.rows);prog&&prog(++d0,offs.length+1)});
+ return{rows:rows.filter(r=>r.b),mh:first.mh,ah:first.ah}}
+// one workbook: summary sheet + the HH Report / Changes sheets of every connected tehsil (every tehsil is read at the same time)
+async function tsXl(btn){const T=TL(),m=$('#tsm'),old=btn.textContent;btn.disabled=1;btn.textContent='Preparing...';m.style.color='';
+ try{let dn=0;m.textContent='Reading data of all tehsils...';
+  const R=await Promise.all(T.map(async t=>{try{const x=await tsFetchAll(t,(a,b)=>{m.textContent=`Reading ${t.n}: ${a}/${b}  (${dn}/${T.length} tehsils done)`});dn++;return{t,x}}catch(er){return{t,err:1}}}));
+  m.textContent='Creating Excel file...';await new Promise(r=>setTimeout(r,30));
+  const wb=XLSX.utils.book_new(),sm=[['Tehsil','Total HH','Pending','Today: Submitted','Today: Draft due to error','Today: Location changed (Draft)','Yesterday: Submitted','Yesterday: Draft due to error','Yesterday: Location changed (Draft)','All days: Submitted','All days: Draft due to error','All days: Location changed (Draft)']];
   (TS.data||[]).forEach(x=>{if(!x.err){const s=x.s;sm.push([x.t.n,s.t,s.p,s.today.s,s.today.d,s.today.o,s.yesterday.s,s.yesterday.d,s.yesterday.o,s.all.s,s.all.d,s.all.o])}});
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sm),'Summary');
-  for(const [ti,t] of T.entries()){m.textContent=`Tehsil ${ti+1}/${T.length}: ${t.n} - reading blocks...`;let p;try{p=await postU(t.url,{act:'pull'},S)}catch(er){continue}
-   const bl=p.blocks||[],D=[];let mh=[],ah=[],n=0;
-   await pool(bl,3,async b=>{const d=await postU(t.url,{act:'rows',b:b.b},S);mh=d.mh;ah=d.ah;D.push(...d.rows);n++;m.textContent=`Tehsil ${ti+1}/${T.length}: ${t.n} - block ${n}/${bl.length}`});
-   if(!D.length)continue;D.sort((x,y)=>String(x.b).localeCompare(String(y.b),undefined,{numeric:true})||String(x.h).localeCompare(String(y.h),undefined,{numeric:true}));
-   TN=t.n;const w=repBook(D,mh,ah);TN='';const nm=t.n.replace(/[\[\]:*?\/\\]/g,' ').trim();w.SheetNames.forEach(sn=>XLSX.utils.book_append_sheet(wb,w.Sheets[sn],(nm+' '+sn).slice(0,31)))}
-  XLSX.writeFile(wb,'All_Tehsils_Report.xlsx');m.style.color='#1e8e3e';m.textContent='✔ Downloaded.'}
+  R.forEach(e=>{if(e.err||!e.x.rows.length)return;const D=e.x.rows;D.sort((x,y)=>String(x.b).localeCompare(String(y.b),undefined,{numeric:true})||String(x.h).localeCompare(String(y.h),undefined,{numeric:true}));
+   TN=e.t.n;const w=repBook(D,e.x.mh,e.x.ah);TN='';const nm=e.t.n.replace(/[\[\]:*?\/\\]/g,' ').trim();w.SheetNames.forEach(sn=>XLSX.utils.book_append_sheet(wb,w.Sheets[sn],(nm+' '+sn).slice(0,31)))});
+  XLSX.writeFile(wb,`${DF}_All_Tehsils_Report.xlsx`);const bad=R.filter(e=>e.err).map(e=>e.t.n);
+  m.style.color=bad.length?'#c0392b':'#1e8e3e';m.textContent=bad.length?`✔ Downloaded. Not reachable: ${bad.join(', ')}`:'✔ Downloaded.'}
  catch(e){TN='';m.style.color='#c0392b';m.textContent='❌ '+(e.message||e)}btn.disabled=0;btn.textContent=old}
+// one ZIP for the whole district: District / Tehsil / Block / <block>_<hh>_house.jpg (+ door, drafts end with _DRAFT)
+async function tsZip(btn){const T=TL(),m=$('#tsm'),old=btn.textContent;btn.disabled=1;btn.textContent='Preparing...';m.style.color='';
+ try{const jobs=[],miss=[];m.textContent='Listing photos of all tehsils...';
+  await Promise.all(T.map(async t=>{try{const [sb,dr]=await Promise.all([rt(()=>postU(t.url,{act:'report',range:'all'},S)),rt(()=>postU(t.url,{act:'draftrep',range:'all'},S))]),
+    p=(b,h,k,tg)=>`${DIST}/${t.n}/${b}/${b}_${h}_${k}${tg}.jpg`;
+   sb.rows.forEach(r=>{if(r[13])jobs.push({u:t.url,id:r[13],n:p(r[2],r[3],'house','')});if(r[14])jobs.push({u:t.url,id:r[14],n:p(r[2],r[3],'door','')})});
+   dr.rows.forEach(r=>{jobs.push({u:t.url,id:r[13],nm:1,n:p(r[2],r[3],'house','_DRAFT')});jobs.push({u:t.url,id:r[14],nm:1,n:p(r[2],r[3],'door','_DRAFT')})})}catch(er){miss.push(t.n)}}));
+  if(!jobs.length){m.style.color='#c0392b';m.textContent='No photos found.'}
+  else{const z=new JSZip(),B=[],cur={};jobs.forEach(j=>{const k=j.u+(j.nm?'N':'F');let g=cur[k];if(!g||g.length>=10){g=cur[k]=[];B.push(g)}g.push(j)});let n=0,c=0;
+   await pool(B,6,async g=>{const nm=g[0].nm,d=await rt(()=>postU(g[0].u,nm?{act:'photos3',names:g.map(x=>x.id)}:{act:'photos2',fids:g.map(x=>x.id)},S));d.photos.forEach((p,i)=>{if(p.d){z.file(g[i].n,p.d,{base64:true});c++}});n+=g.length;m.textContent=`Downloading photos ${n}/${jobs.length}`});
+   if(!c){m.style.color='#c0392b';m.textContent='No photos found.'}
+   else{const bl=await z.generateAsync({type:'blob',compression:'STORE',streamFiles:true},mt=>{m.textContent=`Creating ZIP ${Math.round(mt.percent)}%`});dl(bl,`${DF}_Photos.zip`);m.style.color=miss.length?'#c0392b':'#1e8e3e';m.textContent=`✔ ${c} photos zipped.${miss.length?' Not reachable: '+miss.join(', '):''}`}}}
+ catch(e){m.style.color='#c0392b';m.textContent='❌ '+(e.message||e)}btn.disabled=0;btn.textContent=old}

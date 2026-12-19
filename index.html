@@ -73,11 +73,11 @@ async function sync(q){if(!S||!S.in||SY||isSup(S.role))return;if(!navigator.onLi
    // only new / retaken photos are uploaded (4 at a time, in parallel); photos that were already sent are never sent again
    for(const r of d)for(const [t,n] of [['h','house'],['d','door']]){if(r.pu&&!r.pu[t])continue;const p=await g(pk(r,t));if(p)todo.push({r,t,id:r.id+'_'+n,data:p})}
    if(todo.length){$('#st').textContent='Uploading photos...';await pool(todo,4,async o=>{const x=await post({act:'photo_up',id:o.id,data:o.data});pf[o.id]=x.fid;if(o.r.pu)delete o.r.pu[o.t]})}
-   if(d.length||pcs.length){const rep={};if(S.mh&&S.ah)d.forEach(r=>{try{rep[r.id]=repTable([r],S.mh,S.ah,null,true)[1].map(v=>v==null?'':v)}catch(e){}});const x=await post({act:'push',rep,rv:VER,rows:d.map(({dirty,sel,pu,...r})=>r),pf,photos:[],complete:pcs,light:q?1:0,need:needB()});
+   if(d.length||pcs.length){const x=await post({act:'push',rows:d.map(({dirty,sel,pu,...r})=>r),pf,photos:[],complete:pcs,light:q?1:0,need:needB()});
     d.forEach((r,i)=>{if(r.dirty===stamp[i])r.dirty=0;if(!r.pu)r.pu={}});S.pc=S.pc.filter(b=>!pcs.includes(b));pl=x.pull}}
   if(!pl)pl=await post({act:'pull',light:(q&&S.role=='member')?1:0,need:S.role=='member'?needB():[]});
   merge(pl);if(S.role=='member'&&typeof mqFlush=='function')await mqFlush();
-  if(S.role=='admin'){try{S.stats=(await post({act:'stats'})).stats}catch(x){}if(pl&&pl.rv!=null)S.rv=pl.rv;if(S.rv!==VER&&!RB)setTimeout(()=>repRebuild(),500)}await st('S',S);LS=Date.now();setNet(true);$('#st').textContent='✔ Synced';q?quiet():render()}
+  if(S.role=='admin'){try{S.stats=(await post({act:'stats'})).stats}catch(x){}if(pl&&pl.rep)setTimeout(()=>cfgSend(pl),1200)}await st('S',S);LS=Date.now();setNet(true);$('#st').textContent='✔ Synced';q?quiet():render()}
  catch(e){if(typeof e=='string')$('#st').textContent='⚠ '+e;else{$('#st').textContent='';setNet(false)}}
  SY=0;netUI()}
 function quiet(){if(S.role=='admin'){if((V.main||'survey')=='survey'&&!V.us&&!V.all&&!V.hb&&!V.hd&&!V.ls&&$('#L')){cnt();dash();admin2();freeM()}return}
@@ -267,7 +267,7 @@ const cntH=()=>{const c={pending:0,assigned:0,complete:0};S.blocks.forEach(b=>c[
 function admin(){
  M.innerHTML=hdr()+`<div class="c g3" id=cnt>${cntH()}</div><div class=c id=dash></div><div class=c id=free></div>
  <div class=c><div class=h>Upload block data (.xlsx or .csv)</div><input type=file id=f accept=".xlsx,.xls,.csv"><button id=ub onclick=up()>Upload</button><div id=um style="margin-top:6px;font-weight:600"></div></div>
- <div class=c><div class=h>Tools</div><button onclick="xl('')">⬇ All data (Excel)</button><button onclick="zp('')">⬇ All photos (ZIP)</button><button class=s onclick="V.all=1;render()">📊 Full blocks table</button><button class=s onclick="V.us=1;render()">👥 Manage users</button><button class=s onclick="repRebuild(1)">🔄 Arrange Google Sheet</button></div>
+ <div class=c><div class=h>Tools</div><button onclick="xl('')">⬇ All data (Excel)</button><button onclick="zp('')">⬇ All photos (ZIP)</button><button class=s onclick="V.all=1;render()">📊 Full blocks table</button><button class=s onclick="V.us=1;render()">👥 Manage users</button></div>
  <input id=q placeholder="🔍 Search block..." oninput=admin2()><div id=L></div>`;dash();admin2();freeM()}
 function freeM(){const e=$('#free');if(!e)return;const busy=new Set(S.blocks.filter(b=>b.s=='assigned').map(b=>String(b.to))),L=(S.users||[]).filter(u=>u[2]=='member'),f=L.filter(u=>!busy.has(String(u[0])));
  e.innerHTML=`<div class=h>Members without an assigned block (${f.length} of ${L.length})</div>`+(f.length?f.map(u=>`<span class=pill style=background:#c0392b>${esc(u[1])}</span>`).join(''):'<small>✔ Every member has a block assigned.</small>')+`<br><small>Pending blocks waiting for assignment: ${S.blocks.filter(b=>b.s=='pending').length}</small>`}
@@ -313,14 +313,10 @@ async function up(){const f=$('#f').files[0],m=$('#um'),bt=$('#ub');if(!f){m.sty
 
 // ---------- REPORT WORKBOOK (admin: all / one block, member: own block) ----------
 // Sheet 1 "HH Report": one row per household. Sheet 2 "Changes": one line per member / code (what was before and what changed to after).
-var RB=0;
-// writes the combined report into the Google Sheet tab "HH Report" (raw data in "Rows" is never touched). Runs by itself when the app version changes.
-async function repRebuild(manual){if(!S||S.role!='admin'||RB)return;RB=1;const st0=$('#st'),say=t=>{if(st0)st0.textContent=t};let ok=0;
- try{let first=1,i=0;const bl=(S.blocks||[]).slice();for(const b of bl){say(`Arranging Google Sheet ${++i}/${bl.length}...`);const d=await post({act:'rows',b:b.b});if(!d.rows.length)continue;
-   const T=repTable(d.rows,d.mh,d.ah,null,true);await post({act:'rep_block',b:b.b,first:first?1:0,header:first?T[0]:null,cells:T.slice(1).map(r=>r.map(x=>x==null?'':x))});first=0}
-  await post({act:'rep_done',rv:VER});S.rv=VER;ok=1;say('✔ Google Sheet arranged')}
- catch(e){say('⚠ '+(typeof e=='string'?e:'Sheet arrangement paused. It will continue later.'))}
- RB=0;if(manual&&ok)alert('The Google Sheet "HH Report" tab has been arranged in the latest format.')}
+var CFGD='';
+// sends the code definitions (drop-down labels) to the server once; the server then arranges the "HH Report" tab by itself in the background
+function cfgBuild(){const c={};(S.ah||[]).forEach(k=>{const f=cf(k);if(f)c[k]={t:f.t,o:f.t=='dd'?f.o:undefined,soft:f.soft?1:0}});return c}
+async function cfgSend(pl){try{const c=cfgBuild(),j=JSON.stringify(c);let x=0;for(let i=0;i<j.length;i++)x=(x*31+j.charCodeAt(i))|0;const hh=VER+'|'+x;if(CFGD===hh&&pl.rok)return;if(pl.ch===hh&&pl.rok){CFGD=hh;return}CFGD=hh;await post({act:'cfg',cfg:c,h:hh})}catch(e){CFGD=''}}
 var TN='';
 function addT(wb,tn){if(!tn)return wb;wb.SheetNames.forEach(nm=>{const ws=wb.Sheets[nm],a=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}).map((r,i)=>[i==0?'Tehsil':tn,...r]),w=XLSX.utils.aoa_to_sheet(a);if(ws['!cols'])w['!cols']=[{wch:16},...ws['!cols']];if(ws['!freeze'])w['!freeze']=ws['!freeze'];wb.Sheets[nm]=w});return wb}
 function repBook(rows,mh,ah,ex){return addT(repBook0(rows,mh,ah,ex),TN||(S&&S.tn)||'')}
