@@ -7,7 +7,7 @@
 // ============================================================
 const TEHSILS=[
  {n:'Liaquatpur',        url:'https://script.google.com/macros/s/AKfycbzgHGohyEMPWG8lstTaOXpaY6ppLpHFX3uU6VhKp8e5j7YrOXw6Iy8vnWJg3J2KEBwHsw/exec'},
- {n:'Khanpur',     url:'httpsscript.google.commacrossAKfycbzjJCdEDFUlEvggRwQzZZi_eXSCYfjxHJbrp-bYU_YwJ5bSfKVZh9CHh1na2ZCJZbKZSwexec'},
+ {n:'Khanpur',     url:'https://script.google.com/macros/s/AKfycbzjJCdEDFUlEvggRwQzZZi_eXSCYfjxHJbrp-bYU_YwJ5bSfKVZh9CHh1na2ZCJZbKZSw/exec'},
  {n:'Rahim Yar Khan', url:'PASTE_RAHIM_YAR_KHAN_WEB_APP_URL_HERE'},
  {n:'Sadiqabad',      url:'PASTE_SADIQABAD_WEB_APP_URL_HERE'}
 ];
