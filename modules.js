@@ -150,17 +150,21 @@ function tsPaint(){const e=$('#tsd'),rg=TS.r;if(!e)return;
   if(!ok)return`<div style="${box};box-shadow:none;border:2px dashed #c3ccd9;background:#f6f8fb"><div style="background:#9aa7b8;color:#fff;padding:12px 14px;font-size:17px;font-weight:800">${esc(t.n)}</div><div style="padding:14px;color:#6b778a">Not connected yet.</div></div>`;
   if(!x)return`<div style="${box}">${hd}<div style="padding:14px;color:#6b778a">Loading...</div></div>`;
   if(x.err)return`<div style="${box}">${hd}<div style="padding:14px"><div style=color:#c0392b;font-weight:600>⚠ ${esc(x.err)}</div><button class=s onclick="tsLoad()" style=margin-top:8px>Retry</button></div></div>`;
-  const a=x.s[rg];z.s+=a.s;z.d+=a.d;z.o+=a.o;
+  const a=Object.assign({s:0,d:0,o:0},x.s[rg]||{});z.s+=a.s;z.d+=a.d;z.o+=a.o;
   return`<div onclick="openT(${i})" style="${box};cursor:pointer">${hd}<div style="padding:6px 14px 14px">${row('Submitted',a.s,'#e6f4ea','#1b7a34')}${row('Draft due to error',a.d,'#fff3df','#a65d00')}${row('Location changed (Draft)',a.o,'#e7f0fd','#1e5aa8')}
-   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #e8edf4;color:#6b778a;font-size:12px"><span>Total HH ${x.s.t} · Pending ${x.s.p}</span><b style="color:${ac[0]};font-size:13px">Open ▶</b></div></div></div>`}).join('');
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #e8edf4;color:#6b778a;font-size:12px"><span>Total HH ${x.s.t||0} · Pending ${x.s.p||0}${x.s.old?' · update Code.gs':''}</span><b style="color:${ac[0]};font-size:13px">Open ▶</b></div></div></div>`}).join('');
  e.className='';e.style.background='transparent';e.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">${cards}</div>
   <div style="margin-top:14px;background:#17478a;color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center"><b>All tehsils</b><span>Submitted <b style="background:#e6f4ea;color:#1b7a34;border-radius:8px;padding:2px 9px">${z.s}</b></span><span>Draft due to error <b style="background:#fff3df;color:#a65d00;border-radius:8px;padding:2px 9px">${z.d}</b></span><span>Location changed <b style="background:#e7f0fd;color:#1e5aa8;border-radius:8px;padding:2px 9px">${z.o}</b></span></div>`}
 // the last numbers are kept on the phone, so the screen opens at once and then refreshes itself
 function tsCache(){try{return JSON.parse(localStorage.getItem('tsc')||'null')}catch(e){return null}}
+// numbers of one tehsil: new Code.gs -> tstats; an older Code.gs (without tstats) -> the old "stats" action is added up instead, so numbers always show
+async function tsGet(t){try{const r=await postU(t.url,{act:'tstats'},S,45000);if(r&&r.today&&r.yesterday&&r.all)return r}catch(e){}
+ const d=await postU(t.url,{act:'stats'},S,45000),a=d.stats||[],z={t:0,p:0,old:1,today:{s:0,d:0,o:0},yesterday:{s:0,d:0,o:0},all:{s:0,d:0,o:0}};
+ a.forEach(r=>{z.t+=r.t;z.p+=r.p;z.today.s+=r.s1;z.today.d+=r.d1;z.yesterday.s+=r.s2;z.yesterday.d+=r.d2;z.all.s+=r.s;z.all.d+=r.d});return z}
 async function tsLoad(){const e=$('#tsd');if(!e)return;
  if(!TS.data.length){const c=tsCache();if(c&&c.u==S.u)TS.data=c.d.map(x=>({t:TA().find(t=>t.n==x.n)||{n:x.n},s:x.s}))}
  tsPaint();
- await Promise.all(TA().map(async t=>{if(!t.url||String(t.url).includes('PASTE_'))return;let x;try{x={t,s:await postU(t.url,{act:'tstats'},S,45000)}}catch(er){const old=TS.data.find(y=>y.t.n==t.n&&!y.err);x=old||{t,err:typeof er=='string'?er:'Not reachable. Check the internet connection.'}}
+ await Promise.all(TA().map(async t=>{if(!t.url||String(t.url).includes('PASTE_'))return;let x;try{x={t,s:await tsGet(t)}}catch(er){const old=TS.data.find(y=>y.t.n==t.n&&!y.err);x=old||{t,err:typeof er=='string'?er:'Not reachable. Check the internet connection.'}}
   TS.data=TS.data.filter(y=>y.t.n!=t.n);TS.data.push(x);tsPaint()}));
  try{localStorage.setItem('tsc',JSON.stringify({u:S.u,d:TS.data.filter(x=>!x.err).map(x=>({n:x.t.n,s:x.s}))}))}catch(er){}}
 const DIST=typeof DISTRICT!='undefined'?DISTRICT:'District',DF=DIST.replace(/[^A-Za-z0-9]+/g,'_');

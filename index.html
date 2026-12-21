@@ -326,7 +326,7 @@ function cellK(k,r){if(!(k in r.v))return'';const v=r.v[k],xv=x=>x===true?'Yes':
  if(bool(k,v)){if(stOf(r,k)[0])return'Same in tab';const s=solv(r,k),a=r.a?r.a[k]:null;return(neOf(r,k)[0]?'Not editable in app':xv(v))+(s[0]?' ('+s[0]+')':'')+'/'+xv(a)+(s[1]?' ('+s[1]+')':'')}
  const hn=isMem(k)||isFa(k);return mem(k,r).map((m,i)=>{const p=hn?(m.n||'Member '+(i+1))+'/':'';if(m.b=='Same in tab')return p+'Same in tab';return p+lv(k,m.b)+'/'+lv(k,m.a)}).join(' | ')}
 // table used for the Excel report (only codes that have data) and for the Google Sheet "HH Report" (full = every code, so the layout is always the same)
-function repTable(rows,mh,ah,ex,full){const K=full?ah:ah.filter(k=>rows.some(r=>k in r.v)),W=[[...mh,'Head of Family','Contact Number','Status','Submitted By','Submitted At','Remarks',...K,'House Lat','House Lng','House Photo Time','Door Lat','Door Lng','Door Photo Time',...(ex?ex.h:[])]];
+function repTable(rows,mh,ah,ex,full){const K=full?ah:ah.filter(k=>rows.some(r=>k in r.v)),W=[[...mh,'Head of Family','Contact Number','Status','Submitted By','Submitted At','Remarks',...K.map(k=>k+' = '+(isMem(k)||isFa(k)?'Name/Before/After':'Before/After')),'House Lat','House Lng','House Photo Time','Door Lat','Door Lng','Door Photo Time',...(ex?ex.h:[])]];
  rows.forEach(r=>W.push([...r.m,r.hof,(r.mn&&r.mn.Contact)||'',r.s||'',r.sb||'',r.sa||'',r.rem,...K.map(k=>cellK(k,r)),r.lat,r.lng,r.pt,r.lat2,r.lng2,r.pt2,...(ex?ex.f(r):[])]));return W}
 function repBook0(rows,mh,ah,ex){const K=ah.filter(k=>rows.some(r=>k in r.v)),W=repTable(rows,mh,ah,ex);
  const C=[['Block','HH No','Status','Submitted By','Code','Description','Member','Before','After']];
