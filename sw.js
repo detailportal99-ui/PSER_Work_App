@@ -1,4 +1,4 @@
-const C='hh48',F=['./','index.html','modules.js','geo.js','config.js','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','pser-bg.png','xlsx.full.min.js','jszip.min.js'];
+const C='hh49',F=['./','index.html','modules.js','geo.js','config.js','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','pser-bg.png','xlsx.full.min.js','jszip.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>0)))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!=C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // network first (always the newest files when online); if the network is missing or slower than 4 seconds the cached copy is used, so the app opens fully offline
