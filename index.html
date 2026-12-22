@@ -7,7 +7,7 @@ header{background:linear-gradient(135deg,#17478a,#2a73d0);color:#fff;padding:12p
 .net{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;background:#fff;color:#333}.net i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .net.on i{background:#1e8e3e;box-shadow:0 0 0 3px #1e8e3e44}.net.off i{background:#c0392b;box-shadow:0 0 0 3px #c0392b44}.net.on{color:#1e8e3e}.net.off{color:#c0392b}
 main{padding:12px;max-width:920px;margin:auto}.c{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0002}h3{margin:14px 2px 4px;color:#17478a}
-input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin:4px 0;font:inherit;background:#fff}input:focus,select:focus,textarea:focus{outline:2px solid #2a73d0}input:disabled,select:disabled,textarea:disabled{background:#eef1f5;color:#555}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin:4px 0;font:inherit;background:#fff}input:focus,select:focus,textarea:focus{outline:2px solid #2a73d0}textarea.mkt{min-width:240px;min-height:76px;overflow-wrap:anywhere}#mt select,#vt select,#vmt select{min-width:390px}#vmt input:not([type=file]){min-width:240px}input:disabled,select:disabled,textarea:disabled{background:#eef1f5;color:#555}
 button{background:#1e5aa8;color:#fff;border:0;border-radius:8px;padding:10px 14px;margin:4px 4px 4px 0;font:inherit;font-weight:600;cursor:pointer}button.s{background:#e3ebf7;color:#17478a}button.x{background:#c0392b}button:disabled{opacity:.5}
 .p{border-left:6px solid #c0392b}.a{border-left:6px solid #e69500}.d{border-left:6px solid #1e8e3e}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.g3 h2{margin:0}
 .h{font-weight:700;color:#17478a;margin-bottom:4px}.lb{font-size:12px;color:#667;text-transform:uppercase;letter-spacing:.04em}img{max-width:100%;border-radius:8px}.badge{padding:2px 10px;border-radius:99px;font-size:12px;color:#fff}
@@ -168,7 +168,7 @@ async function form(){gpsStart();const r=S.rows[V.h],lk=r.s=='Submitted'||!!(r.m
  M.innerHTML=back+(lk&&r.s=='Draft'?'<div class="c lockb"><b>🔒 Locked (Draft)</b><br><small>This household was saved as Draft and is locked. Only the administrator can unlock it.</small></div>':'')+`<div class=c><div class=lb>Head of family name</div><input id=hof oninput="cdU()" value="${esc(r.hof)}" ${d}><div class=lb>Contact number</div><input id=hct type=text inputmode=numeric autocomplete=off autocorrect=off autocapitalize=off spellcheck=false maxlength=12 oninput="fmtCt(this);cdU()" oncopy="return false" oncut="return false" onpaste="return false" ondrop="return false" ondragstart="return false" oncontextmenu="return false" placeholder="03XX-XXXXXXX" value="${esc(fmtCtV(r.mn&&r.mn.Contact))}" ${d}><div class=lb>Household location</div><select id=olc ${d} onchange="olT();cdU()"><option value="">Within block location</option><option value=1 ${ol?'selected':''}>Out of block location</option></select></div>`+'<div id=cdb style="display:none;padding:9px 12px;border-radius:8px;font-weight:700;margin:10px 0"></div><div id=codes oninput="cdU();agE(event)" onchange="cdU();agE(event)">'+Object.keys(r.v).map(k=>card(k,r,lk)).join('')+'</div>'+
  slot('h','Photo 1 · Respondent / in front of the house',p1,r.lat,r.lng)+slot('d','Photo 2 · Door marking',p2,r.lat2,r.lng2)+
  `<div class=c><div class=lb>Status</div><select id=sts ${d||(ol?'disabled':'')} onchange="remL()"><option value="">-- Select status --</option><option ${sel=='Draft'?'selected':''}>Draft</option><option ${sel=='Submitted'?'selected':''}>Submitted</option></select><div class=lb id=rl></div><textarea id=rem rows=3 oninput="cdU()" placeholder="Remarks" ${d}>${esc(r.rem)}</textarea>${lk?'':'<button onclick=saveF()>Save</button>'}</div>`;olT();if(CH==V.h)cdP();agAll()}
-function olT(){const o=$('#olc'),on=!!(o&&o.value),c=$('#codes'),s=$('#sts');if(c)c.style.display=on?'none':'block';if(s){if(on){s.value='Draft';s.disabled=true}else if(o&&!o.disabled)s.disabled=false}remL()}
+function olT(){const o=$('#olc'),on=!!(o&&o.value),c=$('#codes'),s=$('#sts');if(c)c.style.display=on?'none':'block';const sd=$('#slot_d'),sh=$('#slot_h .h');if(sd)sd.style.display=on?'none':'';if(sh)sh.textContent=on?'EM submitted location GPS photo':'Photo 1 · Respondent / in front of the house';if(s){if(on){s.value='Draft';s.disabled=true}else if(o&&!o.disabled)s.disabled=false}remL()}
 var isFa=k=>/^FA/.test(k)&&k!='FA3_H',fl=i=>{let s='',x=i;do{s=String.fromCharCode(65+x%26)+s;x=Math.floor(x/26)-1}while(x>=0);return s};
 // age from a date of birth (dd-mm-yyyy picked in the date control) up to today
 function agM(m){const inp=m.querySelector('input[type=date][data-k]'),dv=m.querySelector('.age');if(!inp||!dv)return;const v=inp.value;if(!v){dv.textContent='';return}
@@ -182,7 +182,7 @@ function fvChk(){const ol=!!($('#olc')&&$('#olc').value),b={},P=window.PHS||{};
  if(!$('#hof').value.trim())b.hof=1;
  if(!/^0\d{3}-\d{7}$/.test(fmtCtV(($('#hct')||{}).value)))b.hct=1;
  if(!$('#rem').value.trim())b.rem=1;
- if(ol){if(!P.h&&!P.d){b.ph=1;b.pd=1}}else{if(!P.h)b.ph=1;if(!P.d)b.pd=1}
+ if(ol){if(!P.h)b.ph=1}else{if(!P.h)b.ph=1;if(!P.d)b.pd=1}
  return b}
 function cdP(){const r=S.rows[V.h];if(!r||!$('#sts')||!$('#hof'))return;collect(r);const ol=!!($('#olc')&&$('#olc').value),bd=fvChk(),col=x=>x?'#c0392b':'#1e8e3e';
  [['hof','hof'],['hct','hct'],['rem','rem']].forEach(([id,k])=>{const e=$('#'+id);if(e){e.style.border='2px solid '+col(bd[k]);e.style.background=bd[k]?'#fff4f4':'#f2fbf4'}});
@@ -216,7 +216,7 @@ async function saveF(){if(window.geoGate&&!await geoGate(S.rows[V.h],'save'))ret
  window.PHS={h:!!await g(pk(r,'h')),d:!!await g(pk(r,'d'))};
  const bad=fvChk(),nc=ol?0:miss,ls=[];
  if(bad.hof)ls.push('Head of family name');if(bad.hct)ls.push('Contact number (full 11 digits, e.g. 0346-8878601)');if(bad.rem)ls.push('Remarks');
- if(ol){if(bad.ph)ls.push('At least one GPS photo (house or door)')}else{if(bad.ph)ls.push('Photo 1 (house / respondent)');if(bad.pd)ls.push('Photo 2 (door marking)')}
+ if(ol){if(bad.ph)ls.push('EM submitted location GPS photo')}else{if(bad.ph)ls.push('Photo 1 (house / respondent)');if(bad.pd)ls.push('Photo 2 (door marking)')}
  if(nc)ls.push(nc+' code(s) not completed (member names, Before / After, or tick "Same in tab" / "Not editable in app")');
  if(ls.length){cdFail();return alert('The form cannot be saved yet. Please complete:\n\n- '+ls.join('\n- '))}
  if(ol){if(!confirm('This household will be saved as Draft (out of location change) and locked. Only the administrator can unlock it. Continue?'))return}
@@ -257,7 +257,7 @@ function liveShot(line,mx,note){return new Promise(async resolve=>{let v=documen
    const fs=Math.round(w/34),ls=Math.round(fs*1.4),hb=ls*(note?4:3)+Math.round(fs*.7),T=(t,y)=>{x.strokeText(t,12,y,w-24);x.fillText(t,12,y,w-24)};x.fillStyle='#000c';x.fillRect(0,h-hb,w,hb);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=Math.max(2,fs/9);x.lineJoin='round';x.font='bold '+fs+'px Arial';
    T(line,h-hb+ls);T(f?`Lat ${la}  Lng ${lo}  (accuracy ±${f.ac} m)`:'GPS location pending',h-hb+ls*2);T(tm,h-hb+ls*3);if(note){x.fillStyle='#ffd27a';T(note,h-hb+ls*4)}
    end({d:fit(c,mx),f,la,lo,tm})}})}
-function snap(t){const r=S.rows[V.h];collect(r);st('S',S);const ol=r.mn&&r.mn.OutLoc=='Yes',L=t=='h'?'RESPONDENT / HOUSE':'DOOR MARKING',nb=Object.values(S.rows).filter(x=>x.b==r.b).length||1,mx=Math.max(90000,Math.min(260000,Math.floor(1.2e7/(nb*2))));
+function snap(t){const r=S.rows[V.h];collect(r);st('S',S);const ol=r.mn&&r.mn.OutLoc=='Yes',L=t=='h'?(ol?'EM SUBMITTED LOCATION':'RESPONDENT / HOUSE'):'DOOR MARKING',nb=Object.values(S.rows).filter(x=>x.b==r.b).length||1,mx=Math.max(90000,Math.min(260000,Math.floor(1.2e7/(nb*2))));
  liveShot(`Block ${r.b} | HH ${r.h} | ${L}`,mx,ol?'OUT OF LOCATION: place where this form is opened / submitted':'').then(async x=>{if(!x)return;
   await st(pk(r,t),x.d);r.pu=r.pu||{};r.pu[t]=1;if(t=='h'){r.lat=x.la;r.lng=x.lo;r.pt=x.tm}else{r.lat2=x.la;r.lng2=x.lo;r.pt2=x.tm}
   r.gp=r.gp||{};if(x.f)delete r.gp[t];else r.gp[t]=Date.now();if(!r.gp.h&&!r.gp.d)delete r.gp;
@@ -322,19 +322,21 @@ async function cfgSend(pl){try{const c=cfgBuild(),j=JSON.stringify(c);let x=0;fo
 var TN='';
 function addT(wb,tn){if(!tn)return wb;wb.SheetNames.forEach(nm=>{const ws=wb.Sheets[nm],a=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}).map((r,i)=>[i==0?'Tehsil':tn,...r]),w=XLSX.utils.aoa_to_sheet(a);if(ws['!cols'])w['!cols']=[{wch:16},...ws['!cols']];if(ws['!freeze'])w['!freeze']=ws['!freeze'];wb.Sheets[nm]=w});return wb}
 function repBook(rows,mh,ah,ex){return addT(repBook0(rows,mh,ah,ex),TN||(S&&S.tn)||'')}
+const nmsOf=(k,r)=>isMem(k)&&r.mn&&r.mn[k]&&r.mn[k]!='-'?String(r.mn[k]).split('|').map(x=>x.trim()):[];
 const lv=(k,s)=>cf(k)&&cf(k).t=='dd'?String(s==null?'':s).split('|').map(x=>lab(k,x.trim())).join('|'):s;
 // ONE cell per code: single member -> name/before/after ; several -> name/before/after | name/before/after (codes without member names: before/after | before/after)
 function cellK(k,r){if(!(k in r.v))return'';const v=r.v[k],xv=x=>x===true?'Yes':x===false?'No':x==null?'':x;
- if(bool(k,v)){if(stOf(r,k)[0])return'Same in tab';const s=solv(r,k),a=r.a?r.a[k]:null;return(neOf(r,k)[0]?'Not editable in app':xv(v))+(s[0]?' ('+s[0]+')':'')+'/'+xv(a)+(s[1]?' ('+s[1]+')':'')}
- const hn=isMem(k)||isFa(k);return mem(k,r).map((m,i)=>{const p=hn?(m.n||'Member '+(i+1))+'/':'';if(m.b=='Same in tab')return p+'Same in tab';return p+lv(k,m.b)+'/'+lv(k,m.a)}).join(' | ')}
+ if(bool(k,v)){if(!stOf(r,k)[0]&&!neOf(r,k)[0]&&(!r.a||r.a[k]==null)&&!solv(r,k).some(x=>x))return'';if(stOf(r,k)[0])return'Same in tab';const s=solv(r,k),a=r.a?r.a[k]:null;return(neOf(r,k)[0]?'Not editable in app':xv(v))+(s[0]?' ('+s[0]+')':'')+'/'+xv(a)+(s[1]?' ('+s[1]+')':'')}
+ const M=mem(k,r),N=nmsOf(k,r),ad=(m,i)=>!!(m.a||m.b=='Same in tab'||m.b=='Not editable in app'||N[i]);if(!M.some(ad))return'';return M.map((m,i)=>{if(!ad(m,i))return'No change';const p=N[i]?N[i]+'/':'';if(m.b=='Same in tab')return p+'Same in tab';return p+lv(k,m.b)+'/'+lv(k,m.a)}).join(' | ')}
 // table used for the Excel report (only codes that have data) and for the Google Sheet "HH Report" (full = every code, so the layout is always the same)
 function repTable(rows,mh,ah,ex,full){const K=full?ah:ah.filter(k=>rows.some(r=>k in r.v)),W=[[...mh,'Head of Family','Contact Number','Status','Submitted By','Submitted At','Remarks',...K.map(k=>k+' = '+(isMem(k)||isFa(k)?'Name/Before/After':'Before/After')),'House Lat','House Lng','House Photo Time','Door Lat','Door Lng','Door Photo Time',...(ex?ex.h:[])]];
  rows.forEach(r=>W.push([...r.m,r.hof,(r.mn&&r.mn.Contact)||'',r.s||'',r.sb||'',r.sa||'',r.rem,...K.map(k=>cellK(k,r)),r.lat,r.lng,r.pt,r.lat2,r.lng2,r.pt2,...(ex?ex.f(r):[])]));return W}
 function repBook0(rows,mh,ah,ex){const K=ah.filter(k=>rows.some(r=>k in r.v)),W=repTable(rows,mh,ah,ex);
  const C=[['Block','HH No','Status','Submitted By','Code','Description','Member','Before','After']];
  rows.forEach(r=>K.forEach(k=>{if(!(k in r.v))return;const v=r.v[k],base=[r.b,r.h,r.s||'',r.sb||'',k,dsc(k)];
-  if(bool(k,v)){if(stOf(r,k)[0]){C.push([...base,'','Same in tab','Same in tab']);return}const s=solv(r,k);C.push([...base,'',(neOf(r,k)[0]?'Not editable in app':lab(k,v))+(s[0]?' ('+s[0]+')':''),lab(k,r.a&&r.a[k])+(s[1]?' ('+s[1]+')':'')]);return}
-  mem(k,r).forEach(m=>C.push([...base,m.n,lab(k,m.b),lab(k,m.a)]))}));
+  if(!cellK(k,r))return;
+   if(bool(k,v)){if(stOf(r,k)[0]){C.push([...base,'','Same in tab','Same in tab']);return}const s=solv(r,k);C.push([...base,'',(neOf(r,k)[0]?'Not editable in app':lab(k,v))+(s[0]?' ('+s[0]+')':''),lab(k,r.a&&r.a[k])+(s[1]?' ('+s[1]+')':'')]);return}
+  const N=nmsOf(k,r);mem(k,r).forEach((m,i)=>{if(m.a||m.b=='Same in tab'||m.b=='Not editable in app'||N[i])C.push([...base,N[i]||'',lab(k,m.b),lab(k,m.a)])})}));
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(W),'HH Report');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(C),'Changes');return wb}
 async function mdl(b,btn){const bl=S.blocks.find(x=>x.b==b)||{};let rows=Object.values(S.rows).filter(x=>x.b==b),mh=S.mh,ah=S.ah;const t=btn&&btn.textContent;if(btn)btn.textContent='Preparing...';
  try{if(bl.s=='complete'||!rows.length||!mh){try{const d=await post({act:'myrows',b});rows=d.rows;mh=d.mh;ah=d.ah}catch(e){if(typeof e=='string')throw e;if(!rows.length||!mh)throw 'Internet connection is required to download a completed block. Please connect to the internet and try again.'}}
